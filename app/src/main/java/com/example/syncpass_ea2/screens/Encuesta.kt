@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -66,7 +69,6 @@ fun Encuesta(navController: NavController,
             horizontalAlignment = Alignment.CenterHorizontally
 
         ) {
-            Spacer(modifier = Modifier.height(25.dp))
 
             Text(
                 text = "¡Comparte tu opinión con nosotros para seguir mejorando!",
@@ -76,10 +78,10 @@ fun Encuesta(navController: NavController,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(15.dp))
+            Spacer(modifier = Modifier.height(25.dp))
 
             Text(
-                text = "Calidad del evento",
+                text = "¿Qué tal estuvo el evento?",
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Black,
                 fontSize = 25.sp,
@@ -112,6 +114,88 @@ fun Encuesta(navController: NavController,
                 }
             }
 
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Text(
+                text = "Calidad del acceso al evento",
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.Black,
+                fontSize = 25.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (estrella in 1..maxEstrellas){
+                    IconButton(
+                        onClick = {onCambioValoracion(estrella)}
+                    ) {
+                        Icon(
+                            imageVector = if ( estrella <= valoracion){
+                                Icons.Filled.Star
+                            }else{
+                                Icons.Outlined.Star
+                            },
+                            "$estrella de $maxEstrellas estrellas",
+                            tint = if (estrella <= valoracion){
+                                Color.Black
+                            }else{
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Text(
+                text = "¿Qué tan probable es que lo recomiendes a amigos/familiares?",
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.Black,
+                fontSize = 25.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (estrella in 1..maxEstrellas){
+                    IconButton(
+                        onClick = {onCambioValoracion(estrella)}
+                    ) {
+                        Icon(
+                            imageVector = if ( estrella <= valoracion){
+                                Icons.Filled.Star
+                            }else{
+                                Icons.Outlined.Star
+                            },
+                            "$estrella de $maxEstrellas estrellas",
+                            tint = if (estrella <= valoracion){
+                                Color.Black
+                            }else{
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
+
+            Button(
+                onClick = { navController.navigate(route = "RespuestaEncuesta") },
+                modifier = Modifier.size(width = 250.dp, height = 50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2B88C4),
+                    contentColor = Color.White
+                )
+            ){
+                Text("Enviar")
+            }
         }
     }
 }

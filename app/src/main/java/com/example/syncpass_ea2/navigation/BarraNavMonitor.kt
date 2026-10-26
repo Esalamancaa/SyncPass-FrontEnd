@@ -3,35 +3,38 @@ package com.example.syncpass_ea2.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 
-private data class ItemNavbar(
+private data class ItemNavbarMonitor(
     val ruta: String,
     val titulo: String,
     val icono: androidx.compose.ui.graphics.vector.ImageVector
 )
 
 @Composable
-fun BarraNavegacion(navController: NavController, rutaActual: String) {
+fun BarraNavMonitor(
+    navController: NavController,
+    rutaActual: String,
+    rutaHome: String
+) {
     val items = listOf(
-        ItemNavbar("PantallaHome", "Inicio", Icons.Filled.Home),
-        ItemNavbar("PantallaRegistros", "Registro", Icons.Filled.Event),
-        ItemNavbar("PantallaCamara", "Cámara", Icons.Filled.PhotoCamera)
+        ItemNavbarMonitor(rutaHome, "Inicio", Icons.Filled.Home),
+        ItemNavbarMonitor("RegistrosMonitor", "Registro", Icons.Filled.Event),
+        ItemNavbarMonitor("PantallaCamara", "QR", Icons.Filled.QrCode)
     )
 
-    NavigationBar (
+    NavigationBar(
         containerColor = Color(0xFF2B88C4)
-    ){
+    ) {
         items.forEach { item ->
             NavigationBarItem(
                 selected = rutaActual == item.ruta,
@@ -40,7 +43,7 @@ fun BarraNavegacion(navController: NavController, rutaActual: String) {
                         navController.navigate(item.ruta) {
                             launchSingleTop = true
                             restoreState = true
-                            popUpTo("PantallaHome") {
+                            popUpTo(rutaHome) {
                                 saveState = true
                             }
                         }
@@ -52,7 +55,9 @@ fun BarraNavegacion(navController: NavController, rutaActual: String) {
                         contentDescription = item.titulo
                     )
                 },
-                label = { Text(item.titulo) },
+                label = {
+                    Text(item.titulo)
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.Black,
                     unselectedIconColor = Color.White,

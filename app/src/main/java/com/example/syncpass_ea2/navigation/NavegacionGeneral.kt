@@ -16,13 +16,23 @@ import androidx.navigation.compose.rememberNavController
 import com.example.syncpass_ea2.model.database.AppDataBase
 import androidx.compose.runtime.setValue
 import com.example.syncpass_ea2.screens.Encuesta
+import com.example.syncpass_ea2.screens.EventosAsistente
 import com.example.syncpass_ea2.screens.FormularioAsistentes
+import com.example.syncpass_ea2.screens.HomeAsistente
+import com.example.syncpass_ea2.screens.HomeCoordinador
+import com.example.syncpass_ea2.screens.HomeMonitor
+import com.example.syncpass_ea2.screens.PantallaEventos
+import com.example.syncpass_ea2.screens.PantallaInformes
+import com.example.syncpass_ea2.screens.PantallaProyectos
+import com.example.syncpass_ea2.screens.PantallaQR
+import com.example.syncpass_ea2.screens.PantallaRegistro
 import com.example.syncpass_ea2.screens.PantallaRegistros
 import com.example.syncpass_ea2.screens.Proximamente
+import com.example.syncpass_ea2.screens.RegistrosMonitor
+import com.example.syncpass_ea2.screens.RespuestaEncuesta
 import com.example.syncpass_ea2.screens.formularioEvento
 import com.example.syncpass_ea2.screens.formularioProyectos
 import com.example.syncpass_ea2.screens.pantallaCamara
-import com.example.syncpass_ea2.screens.pantallaHome
 import com.example.syncpass_ea2.screens.pantallaLogin
 
 @Composable
@@ -30,27 +40,56 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val rutaActual = backStackEntry?.destination?.route
+    var rutaHome by remember { mutableStateOf<String?>(null) }
 
     val mostrarNavbar = rutaActual in listOf(
-        "PantallaHome",
-        "FormularioEventos",
-        "PantallaCamara",
+        "Encuesta",
+        "EventosAsistente",
         "FormularioAsistentes",
+        "FormularioEventos",
+        "FormularioProyectos",
+        "HomeAsistente",
+        "HomeCoordinador",
+        "HomeMonitor",
+        "PantallaCamara",
+        "PantallaEventos",
+        "PantallaInformes",
+        "PantallaProyectos",
+        "PantallaQR",
         "PantallaRegistros",
-        "Encuesta"
+        "RegistrosMonitor",
+        "RespuestaEncuesta"
     )
 
     val context = LocalContext.current
     val administradorSesion = remember { AdministradorSesion(context) }
     var rutaInicial by remember { mutableStateOf<String?>(null) }
+    var rolUsuario by remember { mutableStateOf<String?>(null)
+
+    }
 
 
+    LaunchedEffect(rutaActual) {
+        if (administradorSesion.haySesionActiva()) {
+            rolUsuario = administradorSesion.obtenerRolUsuario()
 
-    LaunchedEffect(Unit) {
-        rutaInicial = if (administradorSesion.haySesionActiva()){
-            "PantallaHome"
-        }else{
-            "InicioSesion"
+            rutaHome = when (rolUsuario?.trim()) {
+                "Asistente" -> "HomeAsistente"
+                "Coordinador" -> "HomeCoordinador"
+                "Monitor" -> "HomeMonitor"
+                else -> null
+            }
+
+            if (rutaInicial == null) {
+                rutaInicial = rutaHome ?: "InicioSesion"
+            }
+        } else {
+            rolUsuario = null
+            rutaHome = null
+
+            if (rutaInicial == null) {
+                rutaInicial = "InicioSesion"
+            }
         }
     }
 
@@ -60,10 +99,25 @@ fun AppNavigation() {
         Scaffold(
             bottomBar = {
                 if (mostrarNavbar) {
-                    BarraNavegacion(
-                        navController = navController,
-                        rutaActual = rutaActual.orEmpty()
-                    )
+                    when (rolUsuario) {
+                        "Monitor" -> BarraNavMonitor(
+                            navController = navController,
+                            rutaActual = rutaActual.orEmpty(),
+                            rutaHome = "HomeMonitor"
+                        )
+
+                        "Coordinador" -> BarraNavCoordinador(
+                            navController = navController,
+                            rutaActual = rutaActual.orEmpty(),
+                            rutaHome = "HomeCoordinador"
+                        )
+
+                        "Asistente" -> BarraNavAsistente(
+                            navController = navController,
+                            rutaActual = rutaActual.orEmpty(),
+                            rutaHome = "HomeAsistente"
+                        )
+                    }
                 }
             }
         ) { paddingValues ->
@@ -83,8 +137,16 @@ fun AppNavigation() {
                     )
                 }
 
-                composable("PantallaHome") {
-                    pantallaHome(navController = navController)
+                composable("HomeAsistente") {
+                    HomeAsistente(navController = navController)
+                }
+
+                composable("HomeCoordinador") {
+                    HomeCoordinador(navController = navController)
+                }
+
+                composable("HomeMonitor") {
+                    HomeMonitor(navController = navController)
                 }
 
                 composable("FormularioEventos") {
@@ -108,7 +170,19 @@ fun AppNavigation() {
                 }
 
                 composable("Proximamente") {
-                    Proximamente(navController)
+                    Proximamente(
+                        navController = navController,
+                        rutaHome = rutaHome ?: "InicioSesion"
+                    )
+                }
+
+                composable("PantallaRegistro"){
+                    val context = LocalContext.current
+                    val database = AppDataBase.obtenerBaseDeDatos(context)
+                    PantallaRegistro(
+                        navController = navController,
+                        usuarioDao = database.usuarioDao()
+                    )
                 }
 
                 composable(route = "Encuesta") {
@@ -121,6 +195,34 @@ fun AppNavigation() {
                             valoracionActual = nuevaValoracion
                         }
                     )
+                }
+
+                composable("PantallaProyectos") {
+                    PantallaProyectos(navController)
+                }
+
+                composable("PantallaEventos") {
+                    PantallaEventos(navController)
+                }
+
+                composable("PantallaInformes"){
+                    PantallaInformes(navController)
+                }
+
+                composable("RegistrosMonitor") {
+                    RegistrosMonitor(navController)
+                }
+
+                composable("PantallaQR") {
+                    PantallaQR(navController)
+                }
+
+                composable("RespuestaEncuesta") {
+                    RespuestaEncuesta(navController, rutaHome = rutaHome ?: "InicioSesion")
+                }
+
+                composable("EventosAsistente") {
+                    EventosAsistente(navController)
                 }
             }
         }
