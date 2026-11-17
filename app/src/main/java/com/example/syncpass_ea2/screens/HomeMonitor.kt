@@ -5,21 +5,44 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.syncpass_ea2.navigation.AdministradorSesion
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun pantallaHome(navController: NavController) {
+fun HomeMonitor(navController: NavController) {
+
+    val context = LocalContext.current
+    val administradorSesion = remember {
+        AdministradorSesion(context)
+    }
+    val coroutineScope = rememberCoroutineScope()
+
+    var nombre by remember { mutableStateOf("Usuario") }
+
+    LaunchedEffect (Unit) {
+        nombre = administradorSesion.obtenerNombreUsuario()
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -30,6 +53,29 @@ fun pantallaHome(navController: NavController) {
                         fontSize = 35.sp,
                         fontWeight = FontWeight.Bold
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                administradorSesion.cerrarSesion()
+
+                                navController.navigate("InicioSesion") {
+                                    popUpTo(0) {
+                                        inclusive = true
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = "Cerrar sesión",
+                            tint = Color.White,
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = Color(0xFF2B88C4)
@@ -52,7 +98,7 @@ fun pantallaHome(navController: NavController) {
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "USUARIO",
+                text = nombre.uppercase(),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFF2B88C4),
                 fontSize = 45.sp,
@@ -79,7 +125,7 @@ fun pantallaHome(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.PhotoCamera,
+                        imageVector = Icons.Filled.QrCode,
                         contentDescription = "Pantalla de Camara",
                         modifier = Modifier.size(30.dp)
                     )

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,7 +27,9 @@ fun BarraNavMonitor(
     rutaHome: String
 ) {
     val items = listOf(
-        ItemNavbarMonitor(rutaHome, "Inicio", Icons.Filled.Home),
+        ItemNavbarMonitor("HomeMonitor", "Inicio", Icons.Filled.Home),
+        ItemNavbarMonitor("RegistrosMonitor", "Registro", Icons.Filled.Event),
+        ItemNavbarMonitor("PantallaCamara", "QR", Icons.Filled.QrCode)
     )
 
     NavigationBar(

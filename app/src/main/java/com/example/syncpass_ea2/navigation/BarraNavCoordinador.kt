@@ -27,7 +27,7 @@ fun BarraNavCoordinador(
     rutaHome: String
 ) {
     val items = listOf(
-        ItemNavbarCoordinador(rutaHome, "Inicio", Icons.Filled.Home),
+        ItemNavbarCoordinador("HomeCoordinador", "Inicio", Icons.Filled.Home),
         ItemNavbarCoordinador("PantallaRegistros", "Registro", Icons.Filled.Event),
         ItemNavbarCoordinador("PantallaInformes", "Informes", Icons.Filled.AutoStories)
     )

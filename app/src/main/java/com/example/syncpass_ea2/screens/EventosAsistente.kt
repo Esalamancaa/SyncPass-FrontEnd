@@ -67,7 +67,7 @@ fun EventosAsistente(navController : NavController){
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("FormularioProyectos")
+                        navController.navigate("Proximamente")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),

@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -113,6 +114,7 @@ fun HomeAsistente(navController: NavController) {
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
+                        navController.navigate("PantallaQR")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -124,10 +126,12 @@ fun HomeAsistente(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
+                        imageVector = Icons.Filled.QrCodeScanner,
                         contentDescription = "Pantalla de Camara",
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "CONFIRMAR ASISTENCIA", fontSize = 25.sp)
                 }
             }
         }
