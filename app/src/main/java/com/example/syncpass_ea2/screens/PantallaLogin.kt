@@ -125,7 +125,7 @@ fun pantallaLogin(navController: NavController, usuarioDao: UsuarioDao) {
                         )
 
                         val destino = when (usuarioValido.tipoUsuario) {
-                            "Coordinador" -> "HomeCoordinador"
+                            "Docente" -> "HomeDocente"
                             "Monitor" -> "HomeMonitor"
                             "Asistente" -> "HomeAsistente"
                             else -> null
@@ -134,16 +134,17 @@ fun pantallaLogin(navController: NavController, usuarioDao: UsuarioDao) {
                         if (destino != null) {
 
                             administradorSesion.guardarSesion(
+                                usuarioValido.id,
                                 usuarioValido.nombre,
                                 usuarioValido.tipoUsuario
                             )
 
-                            administradorSesion.guardarSesion(usuarioValido.nombre, usuarioValido.tipoUsuario)
-                            navController.navigate(destino) {
-                                popUpTo("InicioSesion") {
+                            navController.navigate(destino){
+                                popUpTo("InicioSesion"){
                                     inclusive = true
                                 }
                             }
+
                         } else {
                             mensajeError = "Tipo de usuario desconocido"
                         }

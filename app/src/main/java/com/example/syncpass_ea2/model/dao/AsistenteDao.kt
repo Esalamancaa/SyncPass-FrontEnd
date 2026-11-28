@@ -11,6 +11,6 @@ interface AsistenteDao{
     @Insert
     suspend fun insertarAsistente(asistente: Asistente)
 
-    @Query("SELECT * FROM asistentes")
+    @Query("SELECT * FROM asistentes ORDER BY tipoParticipante")
     fun obtenerAsistentes(): Flow<List<Asistente>>
 }

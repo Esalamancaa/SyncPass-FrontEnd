@@ -25,23 +25,74 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.syncpass_ea2.model.database.AppDataBase
+import com.example.syncpass_ea2.model.entities.Encuesta as EncuestaEntidad
+import com.example.syncpass_ea2.navigation.AdministradorSesion
+import kotlinx.coroutines.launch
+
+@Composable
+private fun FilaEstrellas(
+    valoracion: Int,
+    onCambioValoracion: (Int) -> Unit,
+    maxEstrellas: Int
+) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        for (estrella in 1..maxEstrellas) {
+            IconButton(
+                onClick = { onCambioValoracion(estrella) }
+            ) {
+                Icon(
+                    imageVector = if (estrella <= valoracion) {
+                        Icons.Filled.Star
+                    } else {
+                        Icons.Outlined.Star
+                    },
+                    contentDescription = "$estrella de $maxEstrellas estrellas",
+                    tint = if (estrella <= valoracion) {
+                        Color.Black
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Encuesta(navController: NavController,
-             valoracion: Int,
-             onCambioValoracion: (Int) -> Unit,
-             modifier: Modifier = Modifier,
-             maxEstrellas: Int = 5)
-    {
+fun Encuesta(
+    navController: NavController,
+    maxEstrellas: Int = 5
+) {
+    val context = LocalContext.current
+    val encuestaDao = remember { AppDataBase.obtenerBaseDeDatos(context).encuestaDao() }
+    val scope = rememberCoroutineScope()
+
+    val eventoId = "SIN_EVENTO"
+
+    var satisfaccion by remember { mutableStateOf(0) }
+    var calidadAcceso by remember { mutableStateOf(0) }
+    var recomendacion by remember { mutableStateOf(0) }
+    var mensajeError by remember { mutableStateOf<String?>(null) }
+
     Scaffold(
 
         topBar = {
@@ -88,31 +139,11 @@ fun Encuesta(navController: NavController,
                 textAlign = TextAlign.Center
             )
 
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                for (estrella in 1..maxEstrellas){
-                    IconButton(
-                        onClick = {onCambioValoracion(estrella)}
-                    ) {
-                        Icon(
-                            imageVector = if ( estrella <= valoracion){
-                                Icons.Filled.Star
-                            }else{
-                                Icons.Outlined.Star
-                            },
-                            "$estrella de $maxEstrellas estrellas",
-                            tint = if (estrella <= valoracion){
-                                Color.Black
-                            }else{
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
-            }
+            FilaEstrellas(
+                valoracion = satisfaccion,
+                onCambioValoracion = { satisfaccion = it },
+                maxEstrellas = maxEstrellas
+            )
 
             Spacer(modifier = Modifier.height(15.dp))
 
@@ -124,31 +155,11 @@ fun Encuesta(navController: NavController,
                 textAlign = TextAlign.Center
             )
 
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                for (estrella in 1..maxEstrellas){
-                    IconButton(
-                        onClick = {onCambioValoracion(estrella)}
-                    ) {
-                        Icon(
-                            imageVector = if ( estrella <= valoracion){
-                                Icons.Filled.Star
-                            }else{
-                                Icons.Outlined.Star
-                            },
-                            "$estrella de $maxEstrellas estrellas",
-                            tint = if (estrella <= valoracion){
-                                Color.Black
-                            }else{
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
-            }
+            FilaEstrellas(
+                valoracion = calidadAcceso,
+                onCambioValoracion = { calidadAcceso = it },
+                maxEstrellas = maxEstrellas
+            )
 
             Spacer(modifier = Modifier.height(15.dp))
 
@@ -160,34 +171,44 @@ fun Encuesta(navController: NavController,
                 textAlign = TextAlign.Center
             )
 
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                for (estrella in 1..maxEstrellas){
-                    IconButton(
-                        onClick = {onCambioValoracion(estrella)}
-                    ) {
-                        Icon(
-                            imageVector = if ( estrella <= valoracion){
-                                Icons.Filled.Star
-                            }else{
-                                Icons.Outlined.Star
-                            },
-                            "$estrella de $maxEstrellas estrellas",
-                            tint = if (estrella <= valoracion){
-                                Color.Black
-                            }else{
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
+            FilaEstrellas(
+                valoracion = recomendacion,
+                onCambioValoracion = { recomendacion = it },
+                maxEstrellas = maxEstrellas
+            )
+
+            if (mensajeError != null) {
+                Text(
+                    text = mensajeError!!,
+                    color = Color.Red,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            } else {
+                Spacer(modifier = Modifier.height(15.dp))
             }
 
             Button(
-                onClick = { navController.navigate(route = "RespuestaEncuesta") },
+                onClick = {
+                    if (satisfaccion == 0 || calidadAcceso == 0 || recomendacion == 0) {
+                        mensajeError = "Responda las tres preguntas"
+                        return@Button
+                    }
+
+                    scope.launch {
+                        val usuarioId = AdministradorSesion(context).obtenerIdUsuario()
+                        encuestaDao.insertar(
+                            EncuestaEntidad(
+                                eventoId = eventoId,
+                                usuarioId = usuarioId,
+                                satisfaccion = satisfaccion,
+                                calidadAcceso = calidadAcceso,
+                                recomendacion = recomendacion
+                            )
+                        )
+                        navController.navigate(route = "RespuestaEncuesta")
+                    }
+                },
                 modifier = Modifier.size(width = 250.dp, height = 50.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2B88C4),

@@ -6,8 +6,8 @@ import java.time.LocalDateTime
 
 @Entity(tableName = "usuarios")
 data class Usuario(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    @PrimaryKey
+    val id: String = java.util.UUID.randomUUID().toString(),
     val nombre: String,
     val correo: String,
     val tipoUsuario: String,

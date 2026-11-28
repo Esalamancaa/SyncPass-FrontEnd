@@ -11,6 +11,6 @@ interface ProyectoDao {
     @Insert
     suspend fun insertarProyecto(proyectoEntity: Proyecto)
 
-    @Query("SELECT * FROM proyectos")
+    @Query("SELECT * FROM proyectos ORDER BY titulo")
     fun obtenerProyectos(): Flow<List<Proyecto>>
 }

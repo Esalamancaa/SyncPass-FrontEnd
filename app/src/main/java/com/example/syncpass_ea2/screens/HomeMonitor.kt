@@ -113,7 +113,7 @@ fun HomeMonitor(navController: NavController) {
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("PantallaCamara")
+                        navController.navigate("InscripcionEvento")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),

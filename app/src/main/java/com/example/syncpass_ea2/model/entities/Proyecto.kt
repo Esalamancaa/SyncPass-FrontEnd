@@ -6,8 +6,8 @@ import java.time.LocalDateTime
 
 @Entity(tableName = "proyectos")
 data class Proyecto(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    @PrimaryKey
+    val id: String = java.util.UUID.randomUUID().toString(),
     val titulo: String,
     val descripcion: String,
     val areaTematica: String,

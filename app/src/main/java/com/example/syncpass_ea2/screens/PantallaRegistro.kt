@@ -48,7 +48,6 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
     var correo by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordConfirmacion by remember { mutableStateOf("") }
-    var tipoUsuario by remember { mutableStateOf("") }
     var mensajeError by remember { mutableStateOf<String?>(null) }
     val coroutineScope = rememberCoroutineScope()
 
@@ -100,40 +99,6 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
                 errorBorderColor = Color.Red
             )
         )
-
-        val options = listOf("Coordinador", "Monitor", "Asistente")
-
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .size(width = 300.dp, height = 70.dp)
-                .padding(bottom = 5.dp)
-        ) {
-            options.forEachIndexed { index, option ->
-                val seleccionado = tipoUsuario == option
-
-                SegmentedButton(
-                    selected = seleccionado,
-                    onClick = { tipoUsuario = option },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = options.size
-                    ),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = Color(0xFF2B88C4),
-                        activeContentColor = Color.White,
-                        activeBorderColor = Color(0xFF2B88C4),
-                        inactiveContainerColor = Color.Transparent,
-                        inactiveContentColor = Color.Black,
-                        inactiveBorderColor = Color.Black
-                    )
-                ) {
-                    Text(
-                        text = option,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-        }
 
         OutlinedTextField(
             value = password,
@@ -195,7 +160,7 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
                             nombre = nombre.trim(),
                             correo = correo.trim(),
                             password = password,
-                            tipoUsuario = tipoUsuario
+                            tipoUsuario = "Asistente"
                         )
 
                         usuarioDao.registrarUsuario(usuario)
@@ -204,6 +169,7 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
 
                         navController.navigate("InicioSesion")
                     }catch (e: Exception){
+                        android.util.Log.e("Syncpass", "Error al registrar", e)
                         mensajeError = "No se pudo registrar al usuario"
                     }
                 }

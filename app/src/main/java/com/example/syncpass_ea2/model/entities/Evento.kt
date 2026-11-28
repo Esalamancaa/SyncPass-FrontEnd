@@ -6,9 +6,9 @@ import java.time.LocalDateTime
 
 @Entity(tableName = "eventos")
 data class Evento (
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
-    val proyectoId: Int,
+    @PrimaryKey
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val proyectoId: String,
     val nombre: String,
     val fecha: LocalDateTime,
     val hora: LocalDateTime,

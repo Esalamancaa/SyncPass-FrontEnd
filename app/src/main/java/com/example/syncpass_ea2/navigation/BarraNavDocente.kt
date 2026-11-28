@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,22 +13,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 
-private data class ItemNavbarCoordinador(
+private data class ItemNavbarDocente(
     val ruta: String,
     val titulo: String,
     val icono: androidx.compose.ui.graphics.vector.ImageVector
 )
 
 @Composable
-fun BarraNavCoordinador(
+fun BarraNavDocente(
     navController: NavController,
     rutaActual: String,
     rutaHome: String
 ) {
     val items = listOf(
-        ItemNavbarCoordinador("HomeCoordinador", "Inicio", Icons.Filled.Home),
-        ItemNavbarCoordinador("PantallaRegistros", "Registro", Icons.Filled.Event),
-        ItemNavbarCoordinador("PantallaInformes", "Informes", Icons.Filled.AutoStories)
+        ItemNavbarDocente("HomeDocente", "Inicio", Icons.Filled.Home),
+        ItemNavbarDocente("PantallaRegistros", "Registro", Icons.Filled.Event),
+        ItemNavbarDocente("PantallaInformes", "Informes", Icons.Filled.AutoStories)
     )
 
     NavigationBar(

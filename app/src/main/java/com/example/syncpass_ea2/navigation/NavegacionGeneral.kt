@@ -19,7 +19,7 @@ import com.example.syncpass_ea2.screens.Encuesta
 import com.example.syncpass_ea2.screens.EventosAsistente
 import com.example.syncpass_ea2.screens.FormularioAsistentes
 import com.example.syncpass_ea2.screens.HomeAsistente
-import com.example.syncpass_ea2.screens.HomeCoordinador
+import com.example.syncpass_ea2.screens.HomeDocente
 import com.example.syncpass_ea2.screens.HomeMonitor
 import com.example.syncpass_ea2.screens.PantallaEventos
 import com.example.syncpass_ea2.screens.PantallaInformes
@@ -30,10 +30,11 @@ import com.example.syncpass_ea2.screens.PantallaRegistros
 import com.example.syncpass_ea2.screens.Proximamente
 import com.example.syncpass_ea2.screens.RegistrosMonitor
 import com.example.syncpass_ea2.screens.RespuestaEncuesta
-import com.example.syncpass_ea2.screens.formularioEvento
-import com.example.syncpass_ea2.screens.formularioProyectos
-import com.example.syncpass_ea2.screens.pantallaCamara
+import com.example.syncpass_ea2.screens.FormularioEventos
+import com.example.syncpass_ea2.screens.FormularioProyectos
+import com.example.syncpass_ea2.screens.PantallaCamara
 import com.example.syncpass_ea2.screens.pantallaLogin
+import com.example.syncpass_ea2.screens.InscripcionEvento
 
 @Composable
 fun AppNavigation() {
@@ -49,7 +50,7 @@ fun AppNavigation() {
         "FormularioEventos",
         "FormularioProyectos",
         "HomeAsistente",
-        "HomeCoordinador",
+        "HomeDocente",
         "HomeMonitor",
         "PantallaCamara",
         "PantallaEventos",
@@ -58,7 +59,8 @@ fun AppNavigation() {
         "PantallaQR",
         "PantallaRegistros",
         "RegistrosMonitor",
-        "RespuestaEncuesta"
+        "RespuestaEncuesta",
+        "InscripcionEvento"
     )
 
     val context = LocalContext.current
@@ -106,10 +108,10 @@ fun AppNavigation() {
                             rutaHome = "HomeMonitor"
                         )
 
-                        "Coordinador" -> BarraNavCoordinador(
+                        "Docente" -> BarraNavDocente(
                             navController = navController,
                             rutaActual = rutaActual.orEmpty(),
-                            rutaHome = "HomeCoordinador"
+                            rutaHome = "HomeDocente"
                         )
 
                         "Asistente" -> BarraNavAsistente(
@@ -141,8 +143,8 @@ fun AppNavigation() {
                     HomeAsistente(navController = navController)
                 }
 
-                composable("HomeCoordinador") {
-                    HomeCoordinador(navController = navController)
+                composable("HomeDocente") {
+                    HomeDocente(navController = navController)
                 }
 
                 composable("HomeMonitor") {
@@ -150,11 +152,11 @@ fun AppNavigation() {
                 }
 
                 composable("FormularioEventos") {
-                    formularioEvento(navController)
+                    FormularioEventos(navController)
                 }
 
                 composable("PantallaCamara") {
-                    pantallaCamara()
+                    PantallaCamara(navController)
                 }
 
                 composable("FormularioAsistentes") {
@@ -162,7 +164,7 @@ fun AppNavigation() {
                 }
 
                 composable("FormularioProyectos") {
-                    formularioProyectos(navController)
+                    FormularioProyectos(navController)
                 }
 
                 composable("PantallaRegistros") {
@@ -186,15 +188,7 @@ fun AppNavigation() {
                 }
 
                 composable(route = "Encuesta") {
-                    var valoracionActual by remember { mutableStateOf(0) }
-
-                    Encuesta(
-                        navController = navController,
-                        valoracion = valoracionActual,
-                        onCambioValoracion = { nuevaValoracion ->
-                            valoracionActual = nuevaValoracion
-                        }
-                    )
+                    Encuesta(navController)
                 }
 
                 composable("PantallaProyectos") {
@@ -223,6 +217,10 @@ fun AppNavigation() {
 
                 composable("EventosAsistente") {
                     EventosAsistente(navController)
+                }
+
+                composable("InscripcionEventos"){
+                    InscripcionEvento(navController)
                 }
             }
         }

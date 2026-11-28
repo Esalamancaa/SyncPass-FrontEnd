@@ -5,9 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "asistentes")
 data class Asistente(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
-    val id_asistente: String,
+    @PrimaryKey
+    val id: String = java.util.UUID.randomUUID().toString(),
     val tipoParticipante: String,
     val estadoInscripcion: String
 )

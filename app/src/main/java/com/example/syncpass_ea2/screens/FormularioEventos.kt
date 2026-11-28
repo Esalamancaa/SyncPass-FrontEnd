@@ -2,6 +2,7 @@ package com.example.syncpass_ea2.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,18 +43,36 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
+import com.example.syncpass_ea2.model.database.AppDataBase
+import com.example.syncpass_ea2.model.entities.Evento
+import com.example.syncpass_ea2.model.entities.Proyecto
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun formularioEvento(navController: NavController){
+fun FormularioEventos(navController: NavController){
 
-    var proyectoAsociado by remember() { mutableStateOf("") }
+    val context = LocalContext.current
+    val baseDeDatos = remember { AppDataBase.obtenerBaseDeDatos(context) }
+    val proyectos by baseDeDatos.proyectoDao().obtenerProyectos().collectAsState(initial = emptyList())
+
+    var proyectoSeleccionado by remember { mutableStateOf<Proyecto?>(null) }
+    var mostrarProyectos by remember { mutableStateOf(false) }
     var nombreEvento by remember() { mutableStateOf("") }
     var cuposMaximos by remember() { mutableStateOf("") }
     var direccion by remember() { mutableStateOf("") }
     var gpsLatitud by remember { mutableStateOf("") }
     var gpsLongitud by remember { mutableStateOf("") }
+    var mensajeError by remember { mutableStateOf<String?>(null) }
 
     var fechaEvento by remember { mutableStateOf("") }
     val seleccionFecha = rememberDatePickerState()
@@ -141,11 +160,31 @@ fun formularioEvento(navController: NavController){
             verticalArrangement = Arrangement.spacedBy(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            OutlinedTextField(
-                value = proyectoAsociado,
-                onValueChange = {proyectoAsociado = it},
-                label = { Text("Proyecto Asociado") }
-            )
+            Box {
+                OutlinedTextField(
+                    value = proyectoSeleccionado?.titulo ?: "",
+                    onValueChange = {},
+                    label = { Text("Proyecto Asociado") },
+                    readOnly = true,
+                    enabled = false,
+                    modifier = Modifier
+                        .clickable { mostrarProyectos = true }
+                )
+                DropdownMenu (
+                    expanded = mostrarProyectos,
+                    onDismissRequest = { mostrarProyectos = false }
+                ) {
+                    proyectos.forEach { proyecto ->
+                        DropdownMenuItem(
+                            text = { Text(proyecto.titulo) },
+                            onClick = {
+                                proyectoSeleccionado = proyecto
+                                mostrarProyectos = false
+                            }
+                        )
+                    }
+                }
+            }
             OutlinedTextField(
                 value = nombreEvento,
                 onValueChange = {nombreEvento = it},
@@ -190,10 +229,52 @@ fun formularioEvento(navController: NavController){
                 label = { Text("Longitud gps(aproximada)") }
             )
 
+            if (mensajeError != null) {
+                Text(text = mensajeError!!, color = Color.Red, fontSize = 16.sp)
+            }
+
             Spacer(modifier = Modifier.height(10.dp))
 
             Button(
-                onClick = { navController.navigate(route = "Proximamente") },
+                onClick = {
+                    val proyecto = proyectoSeleccionado
+                    val cupos = cuposMaximos.trim().toIntOrNull()
+                    val latitud = gpsLatitud.trim().replace(',','.').toDoubleOrNull()
+                    val longitud = gpsLongitud.trim().replace(',','.').toDoubleOrNull()
+
+                    when {
+                        proyecto == null ->
+                            mensajeError = "Seleccione un proyecto (cree uno primero si no hay)"
+                        nombreEvento.isBlank() || direccion.isBlank() ||
+                                fechaEvento.isBlank() || horaEvento.isBlank() ->
+                            mensajeError = "Complete todos los campos"
+                        cupos == null || cupos <= 0 ->
+                            mensajeError = "Los cupos deben ser un número mayor a ceo"
+                        latitud == null || longitud == null ||
+                                latitud !in -90.0..90.0 || longitud !in -180.0..180.0 ->
+                            mensajeError = "Latitud y/o longitud no válidas"
+                        else -> {
+                            val dia = LocalDate.parse(
+                                fechaEvento, DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                            )
+                            scope.launch {
+                                baseDeDatos.eventoDao().insertarEvento(
+                                    Evento(
+                                        proyectoId = proyecto.id,
+                                        nombre = nombreEvento.trim(),
+                                        fecha = dia.atStartOfDay(),
+                                        hora = dia.atTime(LocalTime.parse(horaEvento)),
+                                        cupos = cupos,
+                                        direccion = direccion.trim(),
+                                        gpsLatitud = latitud,
+                                        gpsLongitud = longitud
+                                    )
+                                )
+                                navController.popBackStack()
+                            }
+                        }
+                    }
+                },
                 modifier = Modifier.size(width = 250.dp, height = 50.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2B88C4),

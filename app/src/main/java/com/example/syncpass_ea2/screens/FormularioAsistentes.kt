@@ -22,14 +22,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.syncpass_ea2.model.database.AppDataBase
+import com.example.syncpass_ea2.model.entities.Asistente
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +43,11 @@ fun FormularioAsistentes(navController: NavController){
     var idAsistente by remember() { mutableStateOf("") }
     var tipoAsistente by remember() { mutableStateOf("") }
     var estadoInscripcion by remember() { mutableStateOf("") }
+    var mensajeError by remember { mutableStateOf<String?>(null) }
 
+    val context = LocalContext.current
+    val asistenteDao = remember { AppDataBase.obtenerBaseDeDatos(context).asistenteDao() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -84,10 +93,34 @@ fun FormularioAsistentes(navController: NavController){
                 label = { Text("Estado de la inscripción") }
             )
 
+            if (mensajeError != null) {
+                Text(text = mensajeError!!, color = Color.Red, fontSize = 14.sp)
+            }
+
             Spacer(modifier = Modifier.height(10.dp))
 
             Button(
-                onClick = { navController.navigate(route = "Proximamente") },
+                onClick = {
+                    if(idAsistente.isBlank() || tipoAsistente.isBlank() || estadoInscripcion.isBlank()){
+                        mensajeError = "Complete todos los campos"
+                        return@Button
+                    }
+
+                    scope.launch {
+                        try {
+                            asistenteDao.insertarAsistente(
+                                Asistente(
+                                    id = idAsistente.trim(),
+                                    tipoParticipante = tipoAsistente.trim(),
+                                    estadoInscripcion = estadoInscripcion.trim()
+                                )
+                            )
+                            navController.popBackStack()
+                        } catch (e: Exception) {
+                            mensajeError = "Ya existe un asistente con ese identificador"
+                        }
+                    }
+                },
                 modifier = Modifier.size(width = 250.dp, height = 50.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2B88C4),

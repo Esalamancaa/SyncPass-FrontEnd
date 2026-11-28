@@ -4,6 +4,7 @@ import android.widget.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -37,28 +39,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.syncpass_ea2.model.database.AppDataBase
+import com.example.syncpass_ea2.model.entities.Proyecto
+import com.example.syncpass_ea2.navigation.AdministradorSesion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun formularioProyectos(navController: NavController){
-
+fun FormularioProyectos(navController: NavController){
 
     var titulo by remember() { mutableStateOf("") }
     var descripcion by remember() { mutableStateOf("") }
     var areaTematica by remember() { mutableStateOf("") }
     var unidadVecinal by remember { mutableStateOf("") }
-    var estado by remember { mutableStateOf("") }
+    var estado by remember { mutableStateOf(true) }
+    var mensajeError by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val proyectoDao = remember { AppDataBase.obtenerBaseDeDatos(context).proyectoDao() }
 
     var fechaInicio by remember { mutableStateOf("") }
     val seleccionFechaInicio = rememberDatePickerState()
@@ -166,6 +176,11 @@ fun formularioProyectos(navController: NavController){
                 label = { Text("Area temática") }
             )
             OutlinedTextField(
+                value = unidadVecinal,
+                onValueChange = {unidadVecinal = it},
+                label = { Text("Unidad vecinal") }
+            )
+            OutlinedTextField(
                 value = fechaInicio,
                 onValueChange = {},
                 label = {Text("Fecha de inicio")},
@@ -183,16 +198,55 @@ fun formularioProyectos(navController: NavController){
                 modifier = Modifier
                     .clickable{mostrarSeleccionTermino = true}
             )
-            OutlinedTextField(
-                value = estado,
-                onValueChange = {estado = it},
-                label = { Text("Estado") }
-            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Proyecto activo")
+                Switch(checked = estado, onCheckedChange = { estado = it })
+            }
+
+            if (mensajeError != null) {
+                Text(text = mensajeError!!, color = Color.Red, fontSize = 14.sp)
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
 
             Button(
-                onClick = { navController.navigate(route = "Proximamente") },
+                onClick = {
+                    if(titulo.isBlank() || descripcion.isBlank() || areaTematica.isBlank() ||
+                        unidadVecinal.isBlank() || fechaInicio.isBlank() || fechaTermino.isBlank()){
+                        mensajeError = "Complete todos los campos"
+                        return@Button
+                    }
+
+                    val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                    val inicio = LocalDate.parse(fechaInicio,formato).atStartOfDay()
+                    val termino = LocalDate.parse(fechaTermino, formato).atStartOfDay()
+
+                    if(termino.isBefore(inicio)){
+                        mensajeError = "La fecha de término no puede ser anterior al inicio"
+                        return@Button
+                    }
+
+                    scope.launch {
+                        val encargado = AdministradorSesion(context).obtenerNombreUsuario()
+                        proyectoDao.insertarProyecto(
+                            Proyecto(
+                                titulo = titulo.trim(),
+                                descripcion = descripcion.trim(),
+                                areaTematica = areaTematica.trim(),
+                                unidadVecinal = unidadVecinal.trim(),
+                                encargado = encargado,
+                                fechaInicio = inicio,
+                                fechaTermino = termino,
+                                estado = estado
+                            )
+                        )
+                        navController.popBackStack()
+                    }
+                },
                 modifier = Modifier.size(width = 250.dp, height = 50.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2B88C4),
