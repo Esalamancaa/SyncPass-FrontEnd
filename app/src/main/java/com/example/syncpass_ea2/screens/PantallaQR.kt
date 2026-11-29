@@ -31,6 +31,7 @@ import com.example.syncpass_ea2.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asImageBitmap
 import com.example.syncpass_ea2.navigation.AdministradorSesion
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
@@ -79,12 +80,17 @@ fun PantallaQR(navController: NavController) {
                 textAlign = TextAlign.Center
             )
 
-            if(idUsuario.isNotEmpty()){
-                val bitmap = remember(idUsuario){
+            if (idUsuario.isNotEmpty()) {
+                val bitmap = remember(idUsuario) {
                     BarcodeEncoder().encodeBitmap(
-                        "usuario:$idUsuario", BarcodeFormat.QR_CODE, 600,600
+                        "usuario:$idUsuario", BarcodeFormat.QR_CODE, 600, 600
                     )
                 }
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Código QR",
+                    modifier = Modifier.size(350.dp, 350.dp)
+                )
             }
         }
     }

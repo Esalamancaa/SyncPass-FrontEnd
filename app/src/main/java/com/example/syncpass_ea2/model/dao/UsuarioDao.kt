@@ -5,7 +5,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-
 @Dao
 interface UsuarioDao {
 
@@ -17,4 +16,7 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios WHERE correo = :correo LIMIT 1")
     suspend fun buscarCorreo(correo: String): Usuario?
+
+    @Query("SELECT * FROM usuarios")
+    fun obtenerUsuarios(): kotlinx.coroutines.flow.Flow<List<Usuario>>
 }

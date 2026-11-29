@@ -53,9 +53,12 @@ import com.example.syncpass_ea2.model.entities.Evento
 import com.example.syncpass_ea2.model.entities.Proyecto
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,6 +84,7 @@ fun FormularioEventos(navController: NavController){
     var horaEvento by remember { mutableStateOf("") }
     val seleccionHora = rememberTimePickerState(initialHour = 12, initialMinute = 0)
     var mostrarSeleccionHora by remember { mutableStateOf(false) }
+    var mostrarmapa by remember { mutableStateOf(false) }
 
     if (mostrarSeleccionFecha) {
         DatePickerDialog(
@@ -218,16 +222,42 @@ fun FormularioEventos(navController: NavController){
                 onValueChange = {direccion = it},
                 label = { Text("Dirección") }
             )
-            OutlinedTextField(
-                value = gpsLatitud,
-                onValueChange = {gpsLatitud = it},
-                label = { Text("Latitud gps(aproximada)") }
-            )
-            OutlinedTextField(
-                value = gpsLongitud,
-                onValueChange = {gpsLongitud = it},
-                label = { Text("Longitud gps(aproximada)") }
-            )
+            Button(
+                onClick = { mostrarmapa = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2B88C4)
+                )
+            ) {
+                Text("Seleccionar ubicación en el mapa")
+            }
+
+            if (mostrarmapa) {
+                Dialog(
+                    onDismissRequest = {mostrarmapa = false},
+                    properties = DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            SeleccionarUbicacion(
+                                latitudInicial = gpsLatitud.toDoubleOrNull() ?: -33.51797424619235,
+                                longitudInicial = gpsLongitud.toDoubleOrNull() ?: -70.60208992066939,
+                                styleUrl = "https://api.maptiler.com/maps/streets-v4/style.json?key=0RJHnBQagQn0wO4LpD96",
+                                onConfirmar = { lat, lon ->
+                                    gpsLatitud = lat.toString()
+                                    gpsLongitud = lon.toString()
+                                    mostrarmapa = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+            }
 
             if (mensajeError != null) {
                 Text(text = mensajeError!!, color = Color.Red, fontSize = 16.sp)
@@ -250,8 +280,7 @@ fun FormularioEventos(navController: NavController){
                             mensajeError = "Complete todos los campos"
                         cupos == null || cupos <= 0 ->
                             mensajeError = "Los cupos deben ser un número mayor a ceo"
-                        latitud == null || longitud == null ||
-                                latitud !in -90.0..90.0 || longitud !in -180.0..180.0 ->
+                        latitud == null || longitud == null ->
                             mensajeError = "Latitud y/o longitud no válidas"
                         else -> {
                             val dia = LocalDate.parse(

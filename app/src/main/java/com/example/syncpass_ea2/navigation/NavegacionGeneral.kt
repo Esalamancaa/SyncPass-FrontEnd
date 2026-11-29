@@ -15,6 +15,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.syncpass_ea2.model.database.AppDataBase
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.example.syncpass_ea2.screens.AsistentesEvento
 import com.example.syncpass_ea2.screens.Encuesta
 import com.example.syncpass_ea2.screens.EventosAsistente
 import com.example.syncpass_ea2.screens.FormularioAsistentes
@@ -34,7 +37,6 @@ import com.example.syncpass_ea2.screens.FormularioEventos
 import com.example.syncpass_ea2.screens.FormularioProyectos
 import com.example.syncpass_ea2.screens.PantallaCamara
 import com.example.syncpass_ea2.screens.pantallaLogin
-import com.example.syncpass_ea2.screens.InscripcionEvento
 
 @Composable
 fun AppNavigation() {
@@ -60,7 +62,7 @@ fun AppNavigation() {
         "PantallaRegistros",
         "RegistrosMonitor",
         "RespuestaEncuesta",
-        "InscripcionEvento"
+        "AsistentesEvento"
     )
 
     val context = LocalContext.current
@@ -110,7 +112,6 @@ fun AppNavigation() {
 
                         "Docente" -> BarraNavDocente(
                             navController = navController,
-                            rutaActual = rutaActual.orEmpty(),
                             rutaHome = "HomeDocente"
                         )
 
@@ -219,8 +220,14 @@ fun AppNavigation() {
                     EventosAsistente(navController)
                 }
 
-                composable("InscripcionEventos"){
-                    InscripcionEvento(navController)
+                composable(
+                    route = "AsistentesEvento/{eventoId}",
+                    arguments = listOf(navArgument("eventoId") { type = NavType.StringType })
+                ) { entrada ->
+                    AsistentesEvento(
+                        navController = navController,
+                        eventoId = entrada.arguments?.getString("eventoId") ?: ""
+                    )
                 }
             }
         }

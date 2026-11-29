@@ -12,7 +12,7 @@ interface EventoDao {
     suspend fun insertarEvento(evento: Evento)
 
     @Query("SELECT * FROM eventos ORDER BY fecha DESC")
-    fun obtenerProyectos(): Flow<List<Evento>>
+    fun obtenerEventos(): Flow<List<Evento>>
 
     @Query("SELECT * FROM eventos WHERE id = :id")
     suspend fun obtenerPorId(id: String): Evento?
