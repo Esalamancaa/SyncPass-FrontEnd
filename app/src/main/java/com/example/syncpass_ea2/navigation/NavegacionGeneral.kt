@@ -18,9 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.syncpass_ea2.screens.AsistentesEvento
+import com.example.syncpass_ea2.screens.DetallesEvento
 import com.example.syncpass_ea2.screens.Encuesta
 import com.example.syncpass_ea2.screens.EventosAsistente
-import com.example.syncpass_ea2.screens.FormularioAsistentes
 import com.example.syncpass_ea2.screens.HomeAsistente
 import com.example.syncpass_ea2.screens.HomeDocente
 import com.example.syncpass_ea2.screens.HomeMonitor
@@ -30,11 +30,14 @@ import com.example.syncpass_ea2.screens.PantallaProyectos
 import com.example.syncpass_ea2.screens.PantallaQR
 import com.example.syncpass_ea2.screens.PantallaRegistro
 import com.example.syncpass_ea2.screens.PantallaRegistros
-import com.example.syncpass_ea2.screens.Proximamente
 import com.example.syncpass_ea2.screens.RegistrosMonitor
 import com.example.syncpass_ea2.screens.RespuestaEncuesta
 import com.example.syncpass_ea2.screens.FormularioEventos
 import com.example.syncpass_ea2.screens.FormularioProyectos
+import com.example.syncpass_ea2.screens.GestionUsuarios
+import com.example.syncpass_ea2.screens.InscripcionEvento
+import com.example.syncpass_ea2.screens.MisEventos
+import com.example.syncpass_ea2.screens.MisEventosDetalles
 import com.example.syncpass_ea2.screens.PantallaCamara
 import com.example.syncpass_ea2.screens.pantallaLogin
 
@@ -48,7 +51,6 @@ fun AppNavigation() {
     val mostrarNavbar = rutaActual in listOf(
         "Encuesta",
         "EventosAsistente",
-        "FormularioAsistentes",
         "FormularioEventos",
         "FormularioProyectos",
         "HomeAsistente",
@@ -62,7 +64,10 @@ fun AppNavigation() {
         "PantallaRegistros",
         "RegistrosMonitor",
         "RespuestaEncuesta",
-        "AsistentesEvento"
+        "AsistentesEvento",
+        "InscripcionEvento",
+        "DetallesEvento",
+        "MisEventos"
     )
 
     val context = LocalContext.current
@@ -112,6 +117,7 @@ fun AppNavigation() {
 
                         "Docente" -> BarraNavDocente(
                             navController = navController,
+                            rutaActual = rutaActual.orEmpty(),
                             rutaHome = "HomeDocente"
                         )
 
@@ -160,23 +166,12 @@ fun AppNavigation() {
                     PantallaCamara(navController)
                 }
 
-                composable("FormularioAsistentes") {
-                    FormularioAsistentes(navController)
-                }
-
                 composable("FormularioProyectos") {
                     FormularioProyectos(navController)
                 }
 
                 composable("PantallaRegistros") {
                     PantallaRegistros(navController)
-                }
-
-                composable("Proximamente") {
-                    Proximamente(
-                        navController = navController,
-                        rutaHome = rutaHome ?: "InicioSesion"
-                    )
                 }
 
                 composable("PantallaRegistro"){
@@ -188,8 +183,18 @@ fun AppNavigation() {
                     )
                 }
 
-                composable(route = "Encuesta") {
-                    Encuesta(navController)
+                composable(
+                    route = "Encuesta/{eventoId}",
+                    arguments = listOf(
+                        navArgument("eventoId") {
+                            type = NavType.StringType
+                        }
+                    )
+                ) { entrada ->
+                    Encuesta(
+                        navController = navController,
+                        eventoId = entrada.arguments?.getString("eventoId") ?: ""
+                    )
                 }
 
                 composable("PantallaProyectos") {
@@ -225,6 +230,38 @@ fun AppNavigation() {
                     arguments = listOf(navArgument("eventoId") { type = NavType.StringType })
                 ) { entrada ->
                     AsistentesEvento(
+                        navController = navController,
+                        eventoId = entrada.arguments?.getString("eventoId") ?: ""
+                    )
+                }
+
+                composable("GestionUsuarios") {
+                    GestionUsuarios(navController)
+                }
+
+                composable(
+                    route = "DetallesEvento/{eventoId}",
+                    arguments = listOf(navArgument("eventoId") { type = NavType.StringType })
+                ) { entrada ->
+                    DetallesEvento(
+                        navController = navController,
+                        eventoId = entrada.arguments?.getString("eventoId") ?: ""
+                    )
+                }
+
+                composable("InscripcionEvento") {
+                    InscripcionEvento(navController)
+                }
+
+                composable("MisEventos") {
+                    MisEventos(navController)
+                }
+
+                composable(
+                    route = "MisEventosDetalles/{eventoId}",
+                    arguments = listOf(navArgument("eventoId") { type = NavType.StringType })
+                ) { entrada ->
+                    MisEventosDetalles(
                         navController = navController,
                         eventoId = entrada.arguments?.getString("eventoId") ?: ""
                     )

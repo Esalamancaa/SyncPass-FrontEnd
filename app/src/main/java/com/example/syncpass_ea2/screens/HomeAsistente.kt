@@ -92,7 +92,7 @@ fun HomeAsistente(navController: NavController) {
             Spacer(modifier = Modifier.height(25.dp))
 
             Text(
-                text = "BIENVENIDO A SYNCPASS,",
+                text = saludo(),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Black,
                 fontSize = 45.sp,

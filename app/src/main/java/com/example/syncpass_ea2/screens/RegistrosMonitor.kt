@@ -71,35 +71,6 @@ fun RegistrosMonitor(navController : NavController){
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("Proximamente")
-                    },
-                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                border = BorderStroke(width = 1.dp, color = Color.Black)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.List,
-                        contentDescription = "Lista de asistentes",
-                        modifier = Modifier.size(30.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "LISTA ASISTENTES", fontSize = 25.sp)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(15.dp))
-
-            Card(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .width(400.dp)
-                    .height(150.dp)
-                    .clickable {
                         navController.navigate("FormularioAsistentes")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),

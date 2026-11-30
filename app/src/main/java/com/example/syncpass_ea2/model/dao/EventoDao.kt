@@ -16,4 +16,10 @@ interface EventoDao {
 
     @Query("SELECT * FROM eventos WHERE id = :id")
     suspend fun obtenerPorId(id: String): Evento?
+
+    @Query("SELECT * FROM eventos WHERE id NOT IN (SELECT eventoId FROM incripciones WHERE usuarioId = :usuarioId)")
+    fun obtenerEventosNoInscritos(usuarioId: String): Flow<List<Evento>>
+
+    @Query("SELECT e.* FROM eventos e INNER JOIN incripciones i ON e.id = i.eventoId WHERE i.usuarioId = :usuarioId")
+    fun obtenerEventosInscritos(usuarioId: String): Flow<List<Evento>>
 }

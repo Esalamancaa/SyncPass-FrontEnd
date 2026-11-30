@@ -41,11 +41,10 @@ fun BarraNavAsistente(
                 onClick = {
                     if (rutaActual != item.ruta) {
                         navController.navigate(item.ruta) {
-                            launchSingleTop = true
-                            restoreState = true
                             popUpTo(rutaHome) {
-                                saveState = true
+                                inclusive = false
                             }
+                            launchSingleTop = true
                         }
                     }
                 },

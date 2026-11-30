@@ -19,4 +19,10 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios")
     fun obtenerUsuarios(): kotlinx.coroutines.flow.Flow<List<Usuario>>
+
+    @Query("SELECT * FROM usuarios WHERE id = :id LIMIT 1")
+    suspend fun obtenerPorId(id: String): Usuario?
+
+    @Query("UPDATE usuarios SET tipoUsuario =:rol WHERE id = :id")
+    suspend fun actualizarRol(id: String, rol: String)
 }

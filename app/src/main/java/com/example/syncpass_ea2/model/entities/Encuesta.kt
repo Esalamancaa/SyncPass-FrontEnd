@@ -12,6 +12,8 @@ data class Encuesta (
     val satisfaccion: Int,
     val calidadAcceso: Int,
     val recomendacion: Int,
+    val utilidad: Int = 0,
+    val comentario: String = "",
     val fechaEnvio: Long = System.currentTimeMillis(),
     val estadoSync: Boolean = false,
     val fechaSync: Long = System.currentTimeMillis()

@@ -5,25 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -132,7 +120,6 @@ fun PantallaEventos(navController : NavController){
                             Text(evento.nombre, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                             Text("Proyecto asociado: ${nombresProyectos[evento.proyectoId]}", fontSize = 18.sp)
                             Text("Dirección: ${evento.direccion}", fontSize = 18.sp)
-                            Text("Fecha: ${evento.fecha} - ${evento.hora}", fontSize = 18.sp)
                             Text(
                                 "${evento.fecha.format(formatoFecha)} - ${evento.hora.format(formatoHora)}",
                                 fontSize = 18.sp,

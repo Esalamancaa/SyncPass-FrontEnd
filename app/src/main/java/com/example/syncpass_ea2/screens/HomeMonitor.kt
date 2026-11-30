@@ -91,7 +91,7 @@ fun HomeMonitor(navController: NavController) {
             Spacer(modifier = Modifier.height(25.dp))
 
             Text(
-                text = "BIENVENIDO A SYNCPASS,",
+                text = saludo(),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Black,
                 fontSize = 45.sp,
@@ -113,7 +113,7 @@ fun HomeMonitor(navController: NavController) {
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("InscripcionEvento")
+                        navController.navigate("PantallaCamara")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),

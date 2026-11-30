@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.syncpass_ea2.navigation.AdministradorSesion
 import kotlinx.coroutines.launch
-
+import java.time.LocalTime
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeDocente(navController: NavController) {
@@ -90,7 +91,7 @@ fun HomeDocente(navController: NavController) {
             Spacer(modifier = Modifier.height(25.dp))
 
             Text(
-                text = "BIENVENIDO A SYNCPASS,",
+                text = saludo(),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Black,
                 fontSize = 45.sp,
@@ -161,6 +162,43 @@ fun HomeDocente(navController: NavController) {
                     Text(text = "EVENTOS INSCRITOS", fontSize = 25.sp)
                 }
             }
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Card(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(400.dp)
+                    .height(150.dp)
+                    .clickable {
+                        navController.navigate("GestionUsuarios")
+                    },
+                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                border = BorderStroke(width = 1.dp, color = Color.Black)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Person,
+                        contentDescription = "Administrar usuarios",
+                        modifier = Modifier.size(30.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "ADMINISTRAR USUARIOS", fontSize = 25.sp)
+                }
+            }
         }
+    }
+}
+
+fun saludo(hora: Int = LocalTime.now().hour): String{
+    return when (hora){
+        in 6..12 -> "¡Buenos días!"
+        in 13..19 -> "¡Buenas tardes!"
+        else -> "¡Buenas noches!"
     }
 }

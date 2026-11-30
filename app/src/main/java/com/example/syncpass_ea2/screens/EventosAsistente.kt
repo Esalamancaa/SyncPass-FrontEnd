@@ -67,7 +67,7 @@ fun EventosAsistente(navController : NavController){
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("Proximamente")
+                        navController.navigate("MisEventos")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -96,7 +96,7 @@ fun EventosAsistente(navController : NavController){
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("Proximamente")
+                        navController.navigate("InscripcionEvento")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),

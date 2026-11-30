@@ -1,35 +1,13 @@
 package com.example.syncpass_ea2.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,7 +26,7 @@ import kotlinx.coroutines.launch
 private fun FilaEstrellas(
     valoracion: Int,
     onCambioValoracion: (Int) -> Unit,
-    maxEstrellas: Int
+    maxEstrellas: Int = 5
 ) {
     Row(
         horizontalArrangement = Arrangement.Center,
@@ -59,17 +37,15 @@ private fun FilaEstrellas(
                 onClick = { onCambioValoracion(estrella) }
             ) {
                 Icon(
-                    imageVector = if (estrella <= valoracion) {
+                    imageVector = if (estrella <= valoracion)
                         Icons.Filled.Star
-                    } else {
-                        Icons.Outlined.Star
-                    },
-                    contentDescription = "$estrella de $maxEstrellas estrellas",
-                    tint = if (estrella <= valoracion) {
-                        Color.Black
-                    } else {
+                    else
+                        Icons.Outlined.Star,
+                    contentDescription = "$estrella estrellas",
+                    tint = if (estrella <= valoracion)
+                        Color(0xFFFFC107)
+                    else
                         MaterialTheme.colorScheme.onSurfaceVariant
-                    }
                 )
             }
         }
@@ -80,21 +56,24 @@ private fun FilaEstrellas(
 @Composable
 fun Encuesta(
     navController: NavController,
-    maxEstrellas: Int = 5
+    eventoId: String
 ) {
     val context = LocalContext.current
-    val encuestaDao = remember { AppDataBase.obtenerBaseDeDatos(context).encuestaDao() }
+    val encuestaDao = remember {
+        AppDataBase.obtenerBaseDeDatos(context).encuestaDao()
+    }
     val scope = rememberCoroutineScope()
 
-    val eventoId = "SIN_EVENTO"
+    var satisfaccion by remember { mutableIntStateOf(0) }
+    var utilidad by remember { mutableIntStateOf(0) }
+    var calidadAcceso by remember { mutableIntStateOf(0) }
+    var recomendacion by remember { mutableIntStateOf(0) }
 
-    var satisfaccion by remember { mutableStateOf(0) }
-    var calidadAcceso by remember { mutableStateOf(0) }
-    var recomendacion by remember { mutableStateOf(0) }
+    var comentario by remember { mutableStateOf("") }
     var mensajeError by remember { mutableStateOf<String?>(null) }
+    var enviando by remember { mutableStateOf(false) }
 
     Scaffold(
-
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -111,20 +90,19 @@ fun Encuesta(
             )
         }
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.Center,
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
-
         ) {
 
             Text(
-                text = "¡Comparte tu opinión con nosotros para seguir mejorando!",
+                "¡Comparte tu opinión!",
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.Black,
                 fontSize = 25.sp,
                 textAlign = TextAlign.Center
             )
@@ -132,91 +110,137 @@ fun Encuesta(
             Spacer(modifier = Modifier.height(25.dp))
 
             Text(
-                text = "¿Qué tal estuvo el evento?",
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.Black,
-                fontSize = 25.sp,
+                "¿Qué tan satisfecho estás con esta actividad?",
+                fontSize = 22.sp,
                 textAlign = TextAlign.Center
             )
 
             FilaEstrellas(
                 valoracion = satisfaccion,
-                onCambioValoracion = { satisfaccion = it },
-                maxEstrellas = maxEstrellas
+                onCambioValoracion = { satisfaccion = it }
             )
 
             Spacer(modifier = Modifier.height(15.dp))
 
             Text(
-                text = "Calidad del acceso al evento",
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.Black,
-                fontSize = 25.sp,
+                "¿Qué tan útil fue el evento?",
+                fontSize = 22.sp,
+                textAlign = TextAlign.Center
+            )
+
+            FilaEstrellas(
+                valoracion = utilidad,
+                onCambioValoracion = { utilidad = it }
+            )
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Text(
+                "¿Cómo calificarías el acceso al evento?",
+                fontSize = 22.sp,
                 textAlign = TextAlign.Center
             )
 
             FilaEstrellas(
                 valoracion = calidadAcceso,
-                onCambioValoracion = { calidadAcceso = it },
-                maxEstrellas = maxEstrellas
+                onCambioValoracion = { calidadAcceso = it }
             )
 
             Spacer(modifier = Modifier.height(15.dp))
 
             Text(
-                text = "¿Qué tan probable es que lo recomiendes a amigos/familiares?",
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.Black,
-                fontSize = 25.sp,
+                "¿Recomendarías esta actividad?",
+                fontSize = 22.sp,
                 textAlign = TextAlign.Center
             )
 
             FilaEstrellas(
                 valoracion = recomendacion,
-                onCambioValoracion = { recomendacion = it },
-                maxEstrellas = maxEstrellas
+                onCambioValoracion = { recomendacion = it }
+            )
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Text(
+                "¿Qué mejorarías de esta actividad?",
+                fontSize = 22.sp,
+                textAlign = TextAlign.Center
+            )
+
+            OutlinedTextField(
+                value = comentario,
+                onValueChange = { comentario = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = {
+                    Text("Escribe tus comentarios")
+                },
+                minLines = 3,
+                maxLines = 5
             )
 
             if (mensajeError != null) {
                 Text(
                     text = mensajeError!!,
                     color = Color.Red,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(12.dp)
                 )
-            } else {
-                Spacer(modifier = Modifier.height(15.dp))
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = {
-                    if (satisfaccion == 0 || calidadAcceso == 0 || recomendacion == 0) {
-                        mensajeError = "Responda las tres preguntas"
+                    if (
+                        satisfaccion == 0 ||
+                        utilidad == 0 ||
+                        calidadAcceso == 0 ||
+                        recomendacion == 0
+                    ) {
+                        mensajeError = "Responde todas las preguntas"
                         return@Button
                     }
 
                     scope.launch {
-                        val usuarioId = AdministradorSesion(context).obtenerIdUsuario()
-                        encuestaDao.insertar(
-                            EncuestaEntidad(
-                                eventoId = eventoId,
-                                usuarioId = usuarioId,
-                                satisfaccion = satisfaccion,
-                                calidadAcceso = calidadAcceso,
-                                recomendacion = recomendacion
+                        enviando = true
+
+                        try {
+                            val usuarioId =
+                                AdministradorSesion(context).obtenerIdUsuario()
+
+                            encuestaDao.insertar(
+                                EncuestaEntidad(
+                                    eventoId = eventoId,
+                                    usuarioId = usuarioId,
+                                    satisfaccion = satisfaccion,
+                                    utilidad = utilidad,
+                                    calidadAcceso = calidadAcceso,
+                                    recomendacion = recomendacion,
+                                    comentario = comentario
+                                )
                             )
-                        )
-                        navController.navigate(route = "RespuestaEncuesta")
+
+                            navController.navigate("RespuestaEncuesta")
+                        } catch (e: Exception) {
+                            mensajeError = "No se pudo guardar la encuesta"
+                        } finally {
+                            enviando = false
+                        }
                     }
                 },
-                modifier = Modifier.size(width = 250.dp, height = 50.dp),
+                enabled = !enviando,
+                modifier = Modifier.size(
+                    width = 250.dp,
+                    height = 50.dp
+                ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2B88C4),
                     contentColor = Color.White
                 )
-            ){
-                Text("Enviar")
+            ) {
+                Text(if (enviando) "Guardando..." else "Enviar")
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

@@ -16,6 +16,9 @@ interface RegistroAsistenciaDao {
     @Query("SELECT * FROM registro_asistencia WHERE eventoId = :eventoId ORDER BY timestamp DESC")
     fun obtenerPorEvento(eventoId: String): kotlinx.coroutines.flow.Flow<List<RegistroAsistencia>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM registro_asistencia WHERE eventoId = :eventoId AND usuarioId = :usuarioId)")
+    suspend fun existeAsistencia(eventoId: String, usuarioId: String): Boolean
+
     @Query("UPDATE registro_asistencia SET estadoSync = 1 WHERE id IN (:ids)")
     suspend fun marcarSincronizados(ids: List<String>)
 }

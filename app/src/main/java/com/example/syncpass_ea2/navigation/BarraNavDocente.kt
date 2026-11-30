@@ -26,10 +26,9 @@ private data class ItemNavbarDocente(
 @Composable
 fun BarraNavDocente(
     navController: NavController,
+    rutaActual: String,
     rutaHome: String
 ) {
-    val navBack by navController.currentBackStackEntryAsState()
-    val destino = navBack?.destination
     val items = listOf(
         ItemNavbarDocente("HomeDocente", "Inicio", Icons.Filled.Home),
         ItemNavbarDocente("PantallaRegistros", "Registro", Icons.Filled.Event),
@@ -40,17 +39,15 @@ fun BarraNavDocente(
         containerColor = Color(0xFF2B88C4)
     ) {
         items.forEach { item ->
-            val seleccionado = destino?.hierarchy?.any{it.route == item.ruta} == true
             NavigationBarItem(
-                selected = seleccionado,
+                selected = rutaActual == item.ruta,
                 onClick = {
-                    if (!seleccionado) {
+                    if (rutaActual != item.ruta) {
                         navController.navigate(item.ruta) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+                            popUpTo(rutaHome) {
+                                inclusive = false
                             }
                             launchSingleTop = true
-                            restoreState = true
                         }
                     }
                 },
@@ -60,7 +57,9 @@ fun BarraNavDocente(
                         contentDescription = item.titulo
                     )
                 },
-                label = { Text(item.titulo) },
+                label = {
+                    Text(item.titulo)
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.Black,
                     unselectedIconColor = Color.White,
