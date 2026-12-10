@@ -52,7 +52,10 @@ abstract class AppDataBase : RoomDatabase() {
                             db.execSQL(
                                 """
                                 INSERT INTO usuarios (id, nombre, correo, tipoUsuario, password)
-                                VALUES ('admin-001','Administrador','admin@syncpass.cl','Docente','SyncPass123')
+                                VALUES ('admin-001','Administrador','admin@syncpass.cl','Docente','SyncPass123');
+                                
+                                INSERT INTO usuarios (id, nombre, correo, tipoUsuario, password)
+                                VALUES ('monitor-001','Manuel','manuel@syncpass.cl','Asistente','SyncPass123')
                                 """.trimIndent()
                             )
                         }

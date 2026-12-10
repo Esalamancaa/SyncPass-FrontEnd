@@ -15,7 +15,9 @@ data class Proyecto(
     val encargado: String,
     val fechaInicio: LocalDateTime,
     val fechaTermino: LocalDateTime,
-    val estado: Boolean
+    val estado: Boolean,
+    val actualizado: Long = System.currentTimeMillis(),
+    val sincronizado: Boolean = false
 )
 
 

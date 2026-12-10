@@ -37,18 +37,4 @@ interface ApiService {
     //Endpoint para registrar encuestas en lote
     @POST("api/encuestas/batch")
     suspend fun subirEncuestas(@Body lote: List<EncuestaDTO>): respuestaSincronizacion
-
-    //Comunicacion con el servidor Spring boot
-    object RetrofitClient {
-
-        private const val URL_BASE = "http://192.168.56.1:8080/"
-
-        val api: ApiService by lazy {
-            Retrofit.Builder()
-                .baseUrl(URL_BASE)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-                .create(ApiService::class.java)
-        }
-    }
 }

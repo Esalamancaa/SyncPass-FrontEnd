@@ -1,5 +1,6 @@
 package com.example.syncpass_ea2.screens
 
+import android.util.Log
 import android.widget.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import androidx.navigation.NavController
 import com.example.syncpass_ea2.model.database.AppDataBase
 import com.example.syncpass_ea2.model.entities.Proyecto
 import com.example.syncpass_ea2.navigation.AdministradorSesion
+import com.example.syncpass_ea2.network.sincronizarProyectos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -244,6 +246,11 @@ fun FormularioProyectos(navController: NavController){
                                 estado = estado
                             )
                         )
+                        try {
+                            sincronizarProyectos(context)
+                        } catch (e: Exception) {
+                            Log.e("SyncPass", "Sin conexión, queda pendiente", e)
+                        }
                         navController.popBackStack()
                     }
                 },
