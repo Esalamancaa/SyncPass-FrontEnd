@@ -22,18 +22,22 @@ class AdministradorSesion(private val context: Context) {
         private val nombreUsuario =
             stringPreferencesKey("nombre_usuario")
 
+        private val correo =
+            stringPreferencesKey("correo")
+
         private val rolUsuario =
             stringPreferencesKey("rol_usuario")
 
         private val eventoActivo =
             stringPreferencesKey("evento_activo")
     }
-    suspend fun guardarSesion(id: String, nombre: String, rol: String) {
+    suspend fun guardarSesion(id: String, nombre: String, rol: String, correo: String) {
         context.dataStore.edit { preferences ->
             preferences[sesionActiva] = true
             preferences[idUsuario] = id
             preferences[nombreUsuario] = nombre
             preferences[rolUsuario] = rol
+            preferences[Companion.correo] = correo
         }
     }
 
@@ -46,6 +50,11 @@ class AdministradorSesion(private val context: Context) {
     suspend fun obtenerNombreUsuario(): String {
         return context.dataStore.data.first()[nombreUsuario] ?: "Usuario"
     }
+
+    suspend fun obtenerCorreoUsuario(): String {
+        return context.dataStore.data.first()[correo] ?: "Correo"
+    }
+
     suspend fun obtenerRolUsuario(): String {
         return context.dataStore.data.first()[rolUsuario] ?: ""
     }

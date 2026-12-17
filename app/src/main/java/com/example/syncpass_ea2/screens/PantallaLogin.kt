@@ -66,9 +66,11 @@ fun pantallaLogin(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = correo,
-            onValueChange = { correo = it },
+            onValueChange = { correo = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Correo", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
+            singleLine = true,
             modifier = Modifier
                 .size(width = 300.dp, height = 70.dp)
                 .padding(bottom = 5.dp),
@@ -81,7 +83,8 @@ fun pantallaLogin(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = { password = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Contraseña", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
             singleLine = true,
@@ -136,7 +139,8 @@ fun pantallaLogin(navController: NavController, usuarioDao: UsuarioDao) {
                             administradorSesion.guardarSesion(
                                 usuarioValido.id,
                                 usuarioValido.nombre,
-                                usuarioValido.tipoUsuario
+                                usuarioValido.tipoUsuario,
+                                usuarioValido.correo
                             )
 
                             navController.navigate(destino){

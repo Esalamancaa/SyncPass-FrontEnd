@@ -72,9 +72,11 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = nombre,
-            onValueChange = { nombre = it },
+            onValueChange = { nombre = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Nombre", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
+            singleLine = true,
             modifier = Modifier
                 .size(width = 300.dp, height = 70.dp)
                 .padding(bottom = 5.dp),
@@ -87,9 +89,11 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = correo,
-            onValueChange = { correo = it },
+            onValueChange = { correo = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Correo", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
+            singleLine = true,
             modifier = Modifier
                 .size(width = 300.dp, height = 70.dp)
                 .padding(bottom = 5.dp),
@@ -102,7 +106,8 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = { password = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Contraseña", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
             singleLine = true,
@@ -119,7 +124,8 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
 
         OutlinedTextField(
             value = passwordConfirmacion,
-            onValueChange = { passwordConfirmacion = it },
+            onValueChange = { passwordConfirmacion = it.filter{ char ->
+                !char.isWhitespace() } },
             label = { Text("Repita contraseña", fontSize = 20.sp, color = Color.Black) },
             shape = RoundedCornerShape(20.dp),
             singleLine = true,

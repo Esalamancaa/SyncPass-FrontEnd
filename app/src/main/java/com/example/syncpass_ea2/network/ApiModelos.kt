@@ -134,12 +134,12 @@ fun Inscripcion.toInscripcionDTO() = InscripcionDTO(
     actualizado = if (actualizado > 0) actualizado else System.currentTimeMillis()
 )
 
-fun UsuarioDTO.toEntity() = Usuario(
+fun UsuarioDTO.toEntity(password: String) = Usuario(
     id = id,
     nombre = nombre,
     correo = correo,
     tipoUsuario = tipoUsuario,
-    password = ""
+    password = password
 )
 
 fun Usuario.toDTO() = UsuarioDTO(

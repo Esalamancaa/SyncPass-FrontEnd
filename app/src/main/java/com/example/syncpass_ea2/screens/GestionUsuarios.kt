@@ -1,5 +1,7 @@
 package com.example.syncpass_ea2.screens
 
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +46,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import com.example.syncpass_ea2.network.sincronizarEventos
+import com.example.syncpass_ea2.network.sincronizarInscripciones
+import com.example.syncpass_ea2.network.sincronizarProyectos
+import com.example.syncpass_ea2.network.sincronizarUsuarios
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,8 +65,26 @@ fun GestionUsuarios(navController: NavController) {
     val usuarios by muestraUsuarios.collectAsState(initial = emptyList())
 
     var identificador by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) {
         identificador = AdministradorSesion(context).obtenerIdUsuario()
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            withContext(Dispatchers.IO) {
+                sincronizarUsuarios(context)
+            }
+            Log.d("SyncPass", "Datos descargados en GestionUsuarios")
+        } catch (e: Exception) {
+            Log.e("SyncPass", "Error al descargar datos", e)
+            Toast.makeText(
+                context,
+                "No se pudieron descargar los datos: ${e.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
     }
 
     val roles = listOf("Docente","Monitor","Asistente")

@@ -112,8 +112,14 @@ suspend fun sincronizarUsuarios(context: Context) {
         }
 
         val lista = RetrofitClient.apiService.bajarUsuarios(0L)
+        val localesPorId = locales.associateBy { it.id }
         Log.d("SyncPass", "Usuarios recibidos: ${lista.size}")
-        dao.insertarTodos(lista.map { it.toEntity() })
+        dao.insertarTodos(
+            lista.map { dto ->
+                val passwordExistente = localesPorId[dto.id]?.password ?: ""
+                dto.toEntity(passwordExistente)
+            }
+        )
     } catch (e: Exception) {
         Log.e("SyncPass", "Error al sincronizar usuarios", e)
         throw e

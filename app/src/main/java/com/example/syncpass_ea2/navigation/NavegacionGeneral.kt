@@ -86,7 +86,7 @@ fun AppNavigation() {
 
             rutaHome = when (rolUsuario?.trim()) {
                 "Asistente" -> "HomeAsistente"
-                "Coordinador" -> "HomeCoordinador"
+                "Docente" -> "HomeDocente"
                 "Monitor" -> "HomeMonitor"
                 else -> null
             }

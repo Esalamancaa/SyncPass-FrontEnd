@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import com.example.syncpass_ea2.navigation.AdministradorSesion
+import com.example.syncpass_ea2.network.sincronizarEventos
 import com.example.syncpass_ea2.network.sincronizarInscripciones
 import kotlinx.coroutines.launch
 
@@ -84,6 +85,15 @@ fun DetallesEvento(navController: NavController, eventoId: String) {
 
     LaunchedEffect(Unit) {
         usuarioId = administradorSesion.obtenerIdUsuario()
+    }
+
+    LaunchedEffect(eventoId) {
+        try {
+            sincronizarInscripciones(context)
+            sincronizarEventos(context)
+        } catch (e: Exception) {
+            Log.e("SyncPass", "Sin conexión, se muestran datos locales", e)
+        }
     }
 
     Scaffold(
