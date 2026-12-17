@@ -15,5 +15,8 @@ data class Evento (
     val cupos: Int,
     val direccion: String,
     val gpsLatitud: Double,
-    val gpsLongitud: Double
+    val gpsLongitud: Double,
+    val estado: Boolean = true,
+    val actualizado: Long = System.currentTimeMillis(),
+    val sincronizado: Boolean = false
 )

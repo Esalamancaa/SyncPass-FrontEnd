@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.example.syncpass_ea2.model.entities.Proyecto
 import kotlinx.coroutines.flow.Flow
 
@@ -15,7 +16,7 @@ interface ProyectoDao {
     @Query("SELECT * FROM proyectos ORDER BY fechaInicio")
     fun obtenerProyectos(): Flow<List<Proyecto>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertarTodos(proyectos: List<Proyecto>)
 
     @Query("SELECT * FROM proyectos WHERE sincronizado = 0")

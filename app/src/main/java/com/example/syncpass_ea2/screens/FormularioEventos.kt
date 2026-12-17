@@ -1,5 +1,6 @@
 package com.example.syncpass_ea2.screens
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,9 +57,17 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.syncpass_ea2.network.sincronizarEventos
+import com.example.syncpass_ea2.network.sincronizarProyectos
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,11 +150,20 @@ fun FormularioEventos(navController: NavController){
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        "NUEVO EVENTO",
+                        "Nuevo eventos",
                         color = Color.White,
                         fontSize = 35.sp,
                         fontWeight = FontWeight.Bold
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = Color(0xFF2B88C4)
@@ -286,6 +304,9 @@ fun FormularioEventos(navController: NavController){
                             val dia = LocalDate.parse(
                                 fechaEvento, DateTimeFormatter.ofPattern("dd/MM/yyyy")
                             )
+
+                            val appContext = context.applicationContext
+
                             scope.launch {
                                 baseDeDatos.eventoDao().insertarEvento(
                                     Evento(
@@ -299,6 +320,14 @@ fun FormularioEventos(navController: NavController){
                                         gpsLongitud = longitud
                                     )
                                 )
+                                CoroutineScope(Dispatchers.IO).launch {
+                                    try {
+                                        sincronizarProyectos(appContext)
+                                        sincronizarEventos(appContext)
+                                    }catch (e: Exception){
+                                        Log.e("SyncPass", "Queda pendiente de sincronizar", e)
+                                    }
+                                }
                                 navController.popBackStack()
                             }
                         }

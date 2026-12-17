@@ -40,3 +40,82 @@ suspend fun sincronizarProyectos(context: Context) {
         throw e
     }
 }
+
+suspend fun sincronizarEventos(context: Context) {
+    val dao = AppDataBase.obtenerBaseDeDatos(context).eventoDao()
+    try {
+        val pendientes = dao.obtenerPendientes()
+        if (pendientes.isNotEmpty()) {
+            val respuesta = RetrofitClient.apiService.subirEventos(pendientes.map { it.toDTO() })
+            if (respuesta.aceptados.isNotEmpty()) {
+                dao.marcarSincronizados(respuesta.aceptados)
+            }
+        }
+        val lista = RetrofitClient.apiService.bajarEventos(0L)
+        dao.insertarTodos(lista.map { it.toEntity() })
+    } catch (e: Exception) {
+        Log.e("SyncPass", "Error al sincronizar eventos", e)
+        throw e
+    }
+}
+
+suspend fun sincronizarInscripciones(context: Context) {
+    val dao = AppDataBase.obtenerBaseDeDatos(context).inscripcionDao()
+
+    try {
+        val pendientes = dao.inscripcionesPendientes()
+        Log.d("SyncPass", "Inscripciones pendientes: ${pendientes.size}")
+
+        if (pendientes.isNotEmpty()) {
+            val respuesta = RetrofitClient.apiService.subirInscripciones(
+                pendientes.map { it.toInscripcionDTO() }
+            )
+            if (respuesta.aceptados.isNotEmpty()) {
+                dao.marcarInscripcionesSincronizadas(respuesta.aceptados)
+            }
+        }
+
+        val remotas = RetrofitClient.apiService.bajarInscripciones(0L)
+        Log.d("SyncPass", "Inscripciones recibidas: ${remotas.size}")
+
+        remotas.forEach { dto ->
+            val filas = dao.actualizarDesdeServidor(
+                usuarioId = dto.usuarioId,
+                eventoId = dto.eventoId,
+                asistio = dto.asistio,
+                fechaInscripcion = dto.fechaInscripcion,
+                actualizado = dto.actualizado
+            )
+            if (filas == 0) {
+                dao.insertarDesdeServidor(
+                    usuarioId = dto.usuarioId,
+                    eventoId = dto.eventoId,
+                    asistio = dto.asistio,
+                    fechaInscripcion = dto.fechaInscripcion,
+                    actualizado = dto.actualizado
+                )
+            }
+        }
+    } catch (e: Exception) {
+        Log.e("SyncPass", "Error al sincronizar inscripciones", e)
+        throw e
+    }
+}
+
+suspend fun sincronizarUsuarios(context: Context) {
+    val dao = AppDataBase.obtenerBaseDeDatos(context).usuarioDao()
+    try {
+        val locales = dao.obtenerTodosLista()
+        Log.d("SyncPass", "Usuarios locales a subir: ${locales.size}")
+        if (locales.isNotEmpty()) {
+            RetrofitClient.apiService.subirUsuarios(locales.map { it.toDTO() })
+        }
+
+        val lista = RetrofitClient.apiService.bajarUsuarios(0L)
+        Log.d("SyncPass", "Usuarios recibidos: ${lista.size}")
+        dao.insertarTodos(lista.map { it.toEntity() })
+    } catch (e: Exception) {
+        Log.e("SyncPass", "Error al sincronizar usuarios", e)
+        throw e
+    }
+}

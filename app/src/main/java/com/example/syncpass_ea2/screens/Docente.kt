@@ -4,16 +4,20 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,12 +29,10 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.syncpass_ea2.navigation.AdministradorSesion
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
+import java.time.LocalTime
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeAsistente(navController: NavController) {
+fun HomeDocente(navController: NavController) {
 
     val context = LocalContext.current
     val administradorSesion = remember {
@@ -43,7 +45,6 @@ fun HomeAsistente(navController: NavController) {
     LaunchedEffect (Unit) {
         nombre = administradorSesion.obtenerNombreUsuario()
     }
-
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -54,6 +55,15 @@ fun HomeAsistente(navController: NavController) {
                         fontSize = 35.sp,
                         fontWeight = FontWeight.Bold
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigate("PantallaPerfil")}) {
+                        Icon(
+                            imageVector = Icons.Filled.AccountCircle,
+                            contentDescription = "Perfil de usuario",
+                            tint = Color.White
+                        )
+                    }
                 },
                 actions = {
                     IconButton(
@@ -114,7 +124,7 @@ fun HomeAsistente(navController: NavController) {
                     .width(400.dp)
                     .height(150.dp)
                     .clickable {
-                        navController.navigate("PantallaQR")
+                        navController.navigate("PantallaProyectos")
                     },
                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -126,14 +136,80 @@ fun HomeAsistente(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.QrCodeScanner,
-                        contentDescription = "Pantalla de Camara",
+                        imageVector = Icons.Filled.Archive,
+                        contentDescription = "Proyectos inscritos",
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "CONFIRMAR ASISTENCIA", fontSize = 25.sp)
+                    Text(text = "PROYECTOS INSCRITOS", fontSize = 25.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Card(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(400.dp)
+                    .height(150.dp)
+                    .clickable {
+                        navController.navigate("PantallaEventos")
+                    },
+                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                border = BorderStroke(width = 1.dp, color = Color.Black)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.EventAvailable,
+                        contentDescription = "EVENTOS INSCRITOS",
+                        modifier = Modifier.size(30.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "EVENTOS INSCRITOS", fontSize = 25.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Card(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(400.dp)
+                    .height(150.dp)
+                    .clickable {
+                        navController.navigate("GestionUsuarios")
+                    },
+                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                border = BorderStroke(width = 1.dp, color = Color.Black)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Person,
+                        contentDescription = "Administrar usuarios",
+                        modifier = Modifier.size(30.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "ADMINISTRAR USUARIOS", fontSize = 25.sp)
                 }
             }
         }
+    }
+}
+
+fun saludo(hora: Int = LocalTime.now().hour): String{
+    return when (hora){
+        in 6..12 -> "¡Buenos días!"
+        in 13..19 -> "¡Buenas tardes!"
+        else -> "¡Buenas noches!"
     }
 }

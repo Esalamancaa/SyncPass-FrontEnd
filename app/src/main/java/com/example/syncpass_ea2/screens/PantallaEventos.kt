@@ -3,6 +3,7 @@ package com.example.syncpass_ea2.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,6 +20,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -41,18 +44,23 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun PantallaEventos(navController : NavController){
     val context = LocalContext.current
+
     val muestraEventos = remember{
         AppDataBase.obtenerBaseDeDatos(context).eventoDao().obtenerEventos()
     }
+
     val eventos by muestraEventos.collectAsState(initial = emptyList())
+
     val muestraProyectos = remember{
         AppDataBase.obtenerBaseDeDatos(context).proyectoDao().obtenerProyectos()
     }
+
     val proyectos by muestraProyectos.collectAsState(initial = emptyList())
+
     val nombresProyectos = remember(proyectos) { proyectos.associate { it.id to it.titulo } }
 
     val formatoFecha = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
-    val formatoHora = remember { DateTimeFormatter.ofPattern("HH:MM") }
+    val formatoHora = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
     Scaffold(
         topBar = {
@@ -64,6 +72,15 @@ fun PantallaEventos(navController : NavController){
                         fontSize = 35.sp,
                         fontWeight = FontWeight.Bold
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = Color(0xFF2B88C4)
@@ -80,29 +97,26 @@ fun PantallaEventos(navController : NavController){
             )
         }
     ) { innerPadding ->
-        if(eventos.isEmpty()){
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ){
-                Text(
-                    text = "Aún no hay eventos. ¡Crea el primero!",
-                    fontSize = 25.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }else{
+        ContenedorRefrescable(modifier = Modifier.padding(innerPadding)) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 90.dp),
                 verticalArrangement = Arrangement.spacedBy(15.dp)
             ) {
+                if (eventos.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Aún no hay eventos. ¡Crea el primero!",
+                                fontSize = 25.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
                 items(eventos, key = {it.id}) { evento ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -125,7 +139,6 @@ fun PantallaEventos(navController : NavController){
                                 fontSize = 18.sp,
                                 modifier = Modifier.align(Alignment.End)
                             )
-
                         }
                     }
                 }

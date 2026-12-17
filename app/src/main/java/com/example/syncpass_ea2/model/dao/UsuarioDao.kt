@@ -5,6 +5,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
+
 @Dao
 interface UsuarioDao {
 
@@ -25,4 +27,10 @@ interface UsuarioDao {
 
     @Query("UPDATE usuarios SET tipoUsuario =:rol WHERE id = :id")
     suspend fun actualizarRol(id: String, rol: String)
+
+    @Upsert
+    suspend fun insertarTodos(usuarios: List<Usuario>)
+
+    @Query("SELECT * FROM usuarios")
+    suspend fun obtenerTodosLista(): List<Usuario>
 }

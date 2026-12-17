@@ -18,6 +18,16 @@ interface ApiService {
     @GET("api/eventos")
     suspend fun bajarEventos(@Query("since") since: Long): List<EventoDTO>
 
+    @GET("api/inscripciones")
+    suspend fun bajarInscripciones(@Query("since") since: Long): List<InscripcionDTO>
+
+    //Endpoint para consultar usuarios
+    @GET("api/usuarios")
+    suspend fun bajarUsuarios(@Query("since") since: Long = 0): List<UsuarioDTO>
+
+    @POST("api/usuarios/batch")
+    suspend fun subirUsuarios(@Body lote: List<UsuarioDTO>): respuestaSincronizacion
+
     //Endpoint para iniciar sesion
     @POST("api/auth/login")
     suspend fun login(@Body req: LoginRequest): Response<UsuarioDTO>
@@ -30,9 +40,8 @@ interface ApiService {
     @POST("api/eventos")
     suspend fun subirEventos(@Body lote: List<EventoDTO>): respuestaSincronizacion
 
-    //Endpoint para registrar asistencias en lote
-    @POST("api/asistencias/batch")
-    suspend fun subirAsistencias(@Body lote: List<RegistroAsistenciaDTO>): respuestaSincronizacion
+    @POST("api/inscripciones/batch")
+    suspend fun subirInscripciones(@Body lote: List<InscripcionDTO>): respuestaSincronizacion
 
     //Endpoint para registrar encuestas en lote
     @POST("api/encuestas/batch")

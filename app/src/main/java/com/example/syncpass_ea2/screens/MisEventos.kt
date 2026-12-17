@@ -37,6 +37,10 @@ import com.example.syncpass_ea2.model.database.AppDataBase
 import kotlinx.coroutines.flow.flowOf
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,6 +81,15 @@ fun MisEventos(navController: NavController) {
             CenterAlignedTopAppBar(
                 title = {
                     Text("MIS EVENTOS", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Bold)
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF2B88C4))
             )

@@ -1,5 +1,6 @@
 package com.example.syncpass_ea2.screens
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.lazy.items
-
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.example.syncpass_ea2.network.sincronizarEventos
+import com.example.syncpass_ea2.network.sincronizarInscripciones
+import com.example.syncpass_ea2.network.sincronizarProyectos
+import com.example.syncpass_ea2.network.sincronizarUsuarios
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,17 +56,36 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
     val baseDeDatos = remember { AppDataBase.obtenerBaseDeDatos(context) }
 
     val flujoRegistros = remember(eventoId) {
-        baseDeDatos.registroAsistenciaDao().obtenerPorEvento(eventoId)
+        baseDeDatos.inscripcionDao().observarAsistentesPorEvento(eventoId)
     }
     val registros by flujoRegistros.collectAsState(initial = emptyList())
+
+    val asistentes = remember(registros) {
+        registros.distinctBy { it.usuarioId }
+    }
 
     val flujoUsuarios = remember { baseDeDatos.usuarioDao().obtenerUsuarios() }
     val usuarios by flujoUsuarios.collectAsState(initial = emptyList())
     val nombres = remember(usuarios) { usuarios.associate { it.id to it.nombre } }
 
     var evento by remember { mutableStateOf<Evento?>(null) }
+
     LaunchedEffect(eventoId) {
         evento = baseDeDatos.eventoDao().obtenerPorId(eventoId)
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            withContext(Dispatchers.IO) {
+                sincronizarProyectos(context)
+                sincronizarEventos(context)
+                sincronizarUsuarios(context)
+                sincronizarInscripciones(context)
+            }
+            Log.d("SyncPass", "Datos refrescados en AsistentesEvento")
+        } catch (e: Exception) {
+            Log.e("SyncPass", "Error al refrescar en AsistentesEvento", e)
+        }
     }
 
     val formatoHora = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm") }
@@ -72,6 +101,15 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
                         fontWeight = FontWeight.Bold
                     )
                 },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = Color(0xFF2B88C4)
                 )
@@ -84,7 +122,7 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
                 .padding(innerPadding)
         ) {
             Text(
-                text = "${evento?.nombre ?: "Evento"} · ${registros.size} asistentes",
+                text = "${evento?.nombre ?: "Evento"} · ${asistentes.size} asistentes",
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
@@ -94,7 +132,7 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
                 textAlign = TextAlign.Center
             )
 
-            if (registros.isEmpty()) {
+            if (asistentes.isEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -114,7 +152,7 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
                     contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(15.dp)
                 ) {
-                    items(registros, key = { it.id }) { registro ->
+                    items(asistentes, key = { it.usuarioId }) { inscripcion ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
@@ -126,19 +164,15 @@ fun AsistentesEvento(navController: NavController, eventoId: String) {
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
-                                    nombres[registro.usuarioId] ?: "Usuario desconocido",
+                                    nombres[inscripcion.usuarioId] ?: "Usuario desconocido",
                                     fontSize = 25.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    Instant.ofEpochMilli(registro.timestamp)
+
+                                    Instant.ofEpochMilli(inscripcion.actualizado)
                                         .atZone(ZoneId.systemDefault())
                                         .format(formatoHora),
-                                    fontSize = 18.sp
-                                )
-                                Text(
-                                    if (registro.validado) "Ubicación validada"
-                                    else "Fuera del radio o sin ubicación",
                                     fontSize = 18.sp
                                 )
                             }

@@ -5,6 +5,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -28,12 +30,18 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.example.syncpass_ea2.model.database.AppDataBase
 import com.example.syncpass_ea2.model.entities.Evento
-import com.example.syncpass_ea2.model.entities.RegistroAsistencia
+import com.example.syncpass_ea2.network.InscripcionDTO
+import com.example.syncpass_ea2.network.RetrofitClient
+import com.example.syncpass_ea2.network.sincronizarEventos
+import com.example.syncpass_ea2.network.sincronizarInscripciones
+import com.example.syncpass_ea2.network.sincronizarProyectos
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -54,7 +62,6 @@ private fun distanciaEnMetros(
     evento: Evento
 ): Float {
     val resultado = FloatArray(1)
-
     Location.distanceBetween(
         ubicacion.latitude,
         ubicacion.longitude,
@@ -62,7 +69,6 @@ private fun distanciaEnMetros(
         evento.gpsLongitud,
         resultado
     )
-
     return resultado[0]
 }
 
@@ -73,45 +79,20 @@ fun PantallaCamara(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val baseDeDatos = remember {
-        AppDataBase.obtenerBaseDeDatos(context)
-    }
+    val baseDeDatos = remember { AppDataBase.obtenerBaseDeDatos(context) }
 
-    val muestraEventos = remember {
-        baseDeDatos.eventoDao().obtenerEventos()
-    }
-
+    val muestraEventos = remember { baseDeDatos.eventoDao().obtenerEventos() }
     val eventos by muestraEventos.collectAsState(initial = emptyList())
 
-    val muestraProyectos = remember {
-        baseDeDatos.proyectoDao().obtenerProyectos()
-    }
-
+    val muestraProyectos = remember { baseDeDatos.proyectoDao().obtenerProyectos() }
     val proyectos by muestraProyectos.collectAsState(initial = emptyList())
+    val nombresProyectos = remember(proyectos) { proyectos.associate { it.id to it.titulo } }
 
-    val nombresProyectos = remember(proyectos) {
-        proyectos.associate { it.id to it.titulo }
-    }
+    val formatoFecha = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
+    val formatoHora = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
-    val registroDao = remember {
-        baseDeDatos.registroAsistenciaDao()
-    }
-
-    val formatoFecha = remember {
-        DateTimeFormatter.ofPattern("dd/MM/yyyy")
-    }
-
-    val formatoHora = remember {
-        DateTimeFormatter.ofPattern("HH:mm")
-    }
-
-    var evento by remember {
-        mutableStateOf<Evento?>(null)
-    }
-
-    var mensaje by remember {
-        mutableStateOf("")
-    }
+    var evento by remember { mutableStateOf<Evento?>(null) }
+    var mensaje by remember { mutableStateOf("") }
 
     var tienePermisoUbicacion by remember {
         mutableStateOf(
@@ -124,15 +105,29 @@ fun PantallaCamara(navController: NavController) {
 
     val launcherUbicacion = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
-        tienePermisoUbicacion = it
-    }
+    ) { tienePermisoUbicacion = it }
 
     LaunchedEffect(Unit) {
         if (!tienePermisoUbicacion) {
-            launcherUbicacion.launch(
-                Manifest.permission.ACCESS_FINE_LOCATION
-            )
+            launcherUbicacion.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            withContext(Dispatchers.IO) {
+                sincronizarProyectos(context)
+                sincronizarEventos(context)
+                sincronizarInscripciones(context)
+            }
+            Log.d("SyncPass", "Datos descargados en PantallaCamara")
+        } catch (e: Exception) {
+            Log.e("SyncPass", "Error al descargar datos en PantallaCamara", e)
+            Toast.makeText(
+                context,
+                "No se pudieron descargar los datos: ${e.message}",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -140,60 +135,97 @@ fun PantallaCamara(navController: NavController) {
         ScanContract()
     ) { resultado ->
 
-        val contenido = resultado.contents
-            ?: return@rememberLauncherForActivityResult
-
+        val contenido = resultado.contents ?: return@rememberLauncherForActivityResult
         val eventoActual = evento
 
         if (eventoActual == null) {
             mensaje = "Primero seleccione un evento"
             return@rememberLauncherForActivityResult
         }
-
         if (!contenido.startsWith("usuario:")) {
             mensaje = "Código QR no válido"
             return@rememberLauncherForActivityResult
         }
 
-        val usuarioId = contenido.removePrefix("usuario:")
+        val usuarioId = contenido
+            .removePrefix("usuario:")
+            .substringBefore("|")
+            .trim()
+        val eventoId = eventoActual.id.toString()
 
         scope.launch {
-
             val inscripcionDao = baseDeDatos.inscripcionDao()
-            val inscripcion = inscripcionDao.obtenerInscripcion(usuarioId, eventoActual.id.toString())
 
-            if (inscripcion == null) {
+            val inscripcionLocal = inscripcionDao.obtenerInscripcion(usuarioId, eventoId)
+
+            var inscripcionRemota: InscripcionDTO? = null
+            if (inscripcionLocal == null) {
+                try {
+                    inscripcionRemota = RetrofitClient.apiService
+                        .bajarInscripciones(0L)
+                        .firstOrNull { it.usuarioId == usuarioId && it.eventoId == eventoId }
+                } catch (e: Exception) {
+                    Log.e("SyncPass", "Error consultando inscripciones del servidor", e)
+                    mensaje = "Sin conexión para verificar la inscripción"
+                    return@launch
+                }
+            }
+
+            if (inscripcionLocal == null && inscripcionRemota == null) {
                 mensaje = "El usuario no está inscrito en este evento"
                 return@launch
             }
-            if (inscripcion.asistio) {
+
+            val asistioPrevio = inscripcionLocal?.asistio ?: inscripcionRemota?.asistio ?: false
+            if (asistioPrevio) {
                 mensaje = "La asistencia ya estaba registrada"
                 return@launch
             }
 
-            val ubicacion = if (tienePermisoUbicacion) {
-                obtenerUbicacion(context)
-            } else {
-                null
-            }
-
+            val ubicacion = if (tienePermisoUbicacion) obtenerUbicacion(context) else null
             val validado = ubicacion != null &&
                     distanciaEnMetros(ubicacion, eventoActual) <= RADIO_METROS
 
-            registroDao.insertar(
-                RegistroAsistencia(
-                    eventoId = eventoActual.id,
-                    usuarioId = usuarioId,
-                    latitud = ubicacion?.latitude,
-                    longitud = ubicacion?.longitude,
-                    validado = validado
-                )
-            )
+            if (!validado) {
+                mensaje = "Fuera del radio del evento. Asistencia inválida"
+                return@launch
+            }
 
-            mensaje = if (validado) {
-                "Asistencia registrada correctamente"
+            val ahora = System.currentTimeMillis()
+
+
+            if (inscripcionLocal != null) {
+
+                val filas = inscripcionDao.marcarAsistencia(usuarioId, eventoId, ahora)
+                if (filas == 0) {
+                    mensaje = "No se pudo marcar la asistencia"
+                    return@launch
+                }
+                try {
+                    sincronizarInscripciones(context)
+                    mensaje = "Asistencia registrada correctamente"
+                } catch (e: Exception) {
+                    Log.e("SyncPass", "Asistencia marcada local, falló sincronizar", e)
+                    mensaje = "Asistencia guardada local, error al subir"
+                }
             } else {
-                "Fuera del radio del evento. Asistencia inválida"
+
+                val remota = inscripcionRemota!!
+                val dto = InscripcionDTO(
+                    id = "${usuarioId}_$eventoId",
+                    usuarioId = usuarioId,
+                    eventoId = eventoId,
+                    asistio = true,
+                    fechaInscripcion = remota.fechaInscripcion,
+                    actualizado = ahora
+                )
+                try {
+                    RetrofitClient.apiService.subirInscripciones(listOf(dto))
+                    mensaje = "Asistencia registrada correctamente"
+                } catch (e: Exception) {
+                    Log.e("SyncPass", "Error subiendo asistencia", e)
+                    mensaje = "No se pudo registrar la asistencia: ${e.message}"
+                }
             }
         }
     }
@@ -219,12 +251,8 @@ fun PantallaCamara(navController: NavController) {
         if (evento == null) {
 
             if (eventos.isEmpty()) {
-
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(20.dp),
+                    modifier = Modifier.fillMaxSize().padding(innerPadding).padding(20.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -234,39 +262,22 @@ fun PantallaCamara(navController: NavController) {
                         textAlign = TextAlign.Center
                     )
                 }
-
             } else {
-
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        top = 16.dp,
-                        end = 16.dp,
-                        bottom = 20.dp
-                    ),
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 20.dp),
                     verticalArrangement = Arrangement.spacedBy(15.dp)
                 ) {
-
                     items(eventos, key = { it.id }) { eventoItem ->
-
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
                                 containerColor = Color.White,
                                 contentColor = Color.Black
                             ),
-                            elevation = CardDefaults.cardElevation(
-                                defaultElevation = 8.dp
-                            ),
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = Color.Black
-                            )
+                            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                            border = BorderStroke(1.dp, Color.Black)
                         ) {
-
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -276,23 +287,9 @@ fun PantallaCamara(navController: NavController) {
                                     }
                                     .padding(16.dp)
                             ) {
-
-                                Text(
-                                    eventoItem.nombre,
-                                    fontSize = 25.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Text(
-                                    "Proyecto asociado: ${nombresProyectos[eventoItem.proyectoId]}",
-                                    fontSize = 18.sp
-                                )
-
-                                Text(
-                                    "Dirección: ${eventoItem.direccion}",
-                                    fontSize = 18.sp
-                                )
-
+                                Text(eventoItem.nombre, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                Text("Proyecto asociado: ${nombresProyectos[eventoItem.proyectoId]}", fontSize = 18.sp)
+                                Text("Dirección: ${eventoItem.direccion}", fontSize = 18.sp)
                                 Text(
                                     "${eventoItem.fecha.format(formatoFecha)} - ${eventoItem.hora.format(formatoHora)}",
                                     fontSize = 18.sp,
@@ -307,37 +304,19 @@ fun PantallaCamara(navController: NavController) {
         } else {
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.White
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
                     elevation = CardDefaults.cardElevation(8.dp),
                     border = BorderStroke(1.dp, Color.Black)
                 ) {
-
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-
-                        Text(
-                            evento!!.nombre,
-                            fontSize = 25.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Text(
-                            "Dirección: ${evento!!.direccion}",
-                            fontSize = 18.sp
-                        )
-
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(evento!!.nombre, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text("Dirección: ${evento!!.direccion}", fontSize = 18.sp)
                         Text(
                             "${evento!!.fecha.format(formatoFecha)} - ${evento!!.hora.format(formatoHora)}",
                             fontSize = 18.sp
@@ -353,39 +332,22 @@ fun PantallaCamara(navController: NavController) {
                             setOrientationLocked(true)
                             setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                         }
-
                         launcherEscaneo.launch(opciones)
                     },
-                    modifier = Modifier.size(
-                        width = 250.dp,
-                        height = 55.dp
-                    ),
+                    modifier = Modifier.size(250.dp, 55.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF2B88C4),
                         contentColor = Color.White
                     )
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.QrCode,
-                        contentDescription = "Escanear QR"
-                    )
-
+                    Icon(Icons.Filled.QrCode, contentDescription = "Escanear QR")
                     Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        "ESCANEAR QR",
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("ESCANEAR QR", fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Text(
-                    text = mensaje,
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Center
-                )
+                Text(text = mensaje, fontSize = 20.sp, textAlign = TextAlign.Center)
 
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -394,15 +356,9 @@ fun PantallaCamara(navController: NavController) {
                         evento = null
                         mensaje = ""
                     },
-                    modifier = Modifier.size(
-                        width = 250.dp,
-                        height = 50.dp
-                    )
+                    modifier = Modifier.size(250.dp, 50.dp)
                 ) {
-                    Text(
-                        "CAMBIAR EVENTO",
-                        fontSize = 18.sp
-                    )
+                    Text("CAMBIAR EVENTO", fontSize = 18.sp)
                 }
             }
         }

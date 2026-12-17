@@ -10,17 +10,15 @@ import com.example.syncpass_ea2.model.dao.EncuestaDao
 import com.example.syncpass_ea2.model.dao.EventoDao
 import com.example.syncpass_ea2.model.dao.InscripcionDao
 import com.example.syncpass_ea2.model.dao.ProyectoDao
-import com.example.syncpass_ea2.model.dao.RegistroAsistenciaDao
 import com.example.syncpass_ea2.model.dao.UsuarioDao
 import com.example.syncpass_ea2.model.entities.Encuesta
 import com.example.syncpass_ea2.model.entities.Evento
 import com.example.syncpass_ea2.model.entities.Inscripcion
 import com.example.syncpass_ea2.model.entities.Proyecto
-import com.example.syncpass_ea2.model.entities.RegistroAsistencia
 import com.example.syncpass_ea2.model.entities.Usuario
 
 @Database(entities = [Proyecto::class, Evento::class, Usuario::class,
-    RegistroAsistencia::class, Encuesta::class, Inscripcion::class], version = 1)
+    Encuesta::class, Inscripcion::class], version = 1)
 
 @TypeConverters(Converters::class)
 abstract class AppDataBase : RoomDatabase() {
@@ -28,7 +26,6 @@ abstract class AppDataBase : RoomDatabase() {
     abstract fun proyectoDao(): ProyectoDao
     abstract fun eventoDao(): EventoDao
     abstract fun usuarioDao(): UsuarioDao
-    abstract fun registroAsistenciaDao(): RegistroAsistenciaDao
     abstract fun encuestaDao(): EncuestaDao
 
     abstract fun inscripcionDao(): InscripcionDao

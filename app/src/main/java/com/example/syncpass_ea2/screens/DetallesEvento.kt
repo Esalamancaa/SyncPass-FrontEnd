@@ -1,6 +1,7 @@
 package com.example.syncpass_ea2.screens
 
 import android.database.sqlite.SQLiteConstraintException
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import com.example.syncpass_ea2.navigation.AdministradorSesion
+import com.example.syncpass_ea2.network.sincronizarInscripciones
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +94,11 @@ fun DetallesEvento(navController: NavController, eventoId: String) {
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF2B88C4))
@@ -139,10 +145,10 @@ fun DetallesEvento(navController: NavController, eventoId: String) {
                             scope.launch {
                                 var inscrito = false
                                 val mensaje = try {
-                                    if (baseDatos.inscripcionDao().inscribir(id, eventoId)){
+                                    if (baseDatos.inscripcionDao().inscribir(id, eventoId)) {
                                         inscrito = true
                                         "Inscripción exitosa"
-                                    } else{
+                                    } else {
                                         "No quedan cupos"
                                     }
                                 } catch (e: SQLiteConstraintException) {
@@ -151,6 +157,18 @@ fun DetallesEvento(navController: NavController, eventoId: String) {
                                 Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
 
                                 if (inscrito) {
+                                    try {
+                                        sincronizarInscripciones(context)
+                                        Log.d("SyncPass", "Inscripción sincronizada con el servidor")
+                                    } catch (e: Exception) {
+                                        Log.e("SyncPass", "Guardada local, error al subir al servidor", e)
+                                        Toast.makeText(
+                                            context,
+                                            "Guardada local, pero falló la subida: ${e.message}",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+
                                     navController.navigate("HomeAsistente") {
                                         popUpTo("HomeAsistente") { inclusive = true }
                                     }

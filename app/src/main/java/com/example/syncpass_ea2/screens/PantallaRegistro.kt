@@ -187,5 +187,26 @@ fun PantallaRegistro(navController: NavController, usuarioDao: UsuarioDao) {
                 fontWeight = FontWeight.Bold
             )
         }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Button(
+            onClick = {
+                navController.navigate("InicioSesion")
+            },
+            modifier = Modifier.size(width = 150.dp, height = 50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Color.Black
+            )
+        ) {
+            Text(
+                "Volver",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
     }
 }

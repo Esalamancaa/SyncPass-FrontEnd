@@ -39,6 +39,7 @@ import com.example.syncpass_ea2.screens.InscripcionEvento
 import com.example.syncpass_ea2.screens.MisEventos
 import com.example.syncpass_ea2.screens.MisEventosDetalles
 import com.example.syncpass_ea2.screens.PantallaCamara
+import com.example.syncpass_ea2.screens.PantallaPerfil
 import com.example.syncpass_ea2.screens.pantallaLogin
 
 @Composable
@@ -67,7 +68,8 @@ fun AppNavigation() {
         "AsistentesEvento",
         "InscripcionEvento",
         "DetallesEvento",
-        "MisEventos"
+        "MisEventos",
+        "PantallaPerfil"
     )
 
     val context = LocalContext.current
@@ -265,6 +267,10 @@ fun AppNavigation() {
                         navController = navController,
                         eventoId = entrada.arguments?.getString("eventoId") ?: ""
                     )
+                }
+
+                composable(route = "PantallaPerfil") {
+                    PantallaPerfil(navController)
                 }
             }
         }

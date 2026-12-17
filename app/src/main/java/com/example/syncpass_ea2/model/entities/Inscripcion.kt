@@ -18,5 +18,9 @@ data class Inscripcion (
     val eventoId: String,
     val asistio: Boolean = false,
     val fechaInscripcion: Long = System.currentTimeMillis(),
-    val sincronizado: Boolean = false
+    val sincronizado: Boolean = false,
+    val timestamp: Long = 0,
+    val validado: Boolean = false,
+    val actualizado: Long = 0,
+    val inscripcionSincronizada: Boolean = false
 )

@@ -61,7 +61,7 @@ fun MisEventosDetalles(navController: NavController, eventoId: String) {
     val eventos by muestraEventos.collectAsState(initial = emptyList())
 
     val evento = eventos.firstOrNull {
-        it.id.toString() == eventoId
+        it.id == eventoId
     }
 
     val formatoFecha = remember {
@@ -80,6 +80,7 @@ fun MisEventosDetalles(navController: NavController, eventoId: String) {
         mutableStateOf<String?>(null)
     }
 
+
     LaunchedEffect(Unit) {
         usuarioId = administradorSesion.obtenerIdUsuario()
     }
@@ -92,7 +93,11 @@ fun MisEventosDetalles(navController: NavController, eventoId: String) {
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF2B88C4))
